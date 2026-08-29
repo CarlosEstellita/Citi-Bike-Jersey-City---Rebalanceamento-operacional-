@@ -1,0 +1,10 @@
+# Garante que arquivos binários nunca passem por conversão de fim de linha
+# (LF/CRLF) nem por diff em texto — é o que corrompe PDF e imagem em repositórios
+# com core.autocrlf=true no Windows.
+*.pdf -text -diff binary
+*.png -text -diff binary
+*.jpg -text -diff binary
+*.jpeg -text -diff binary
+*.gif -text -diff binary
+*.ico -text -diff binary
+*.zip -text -diff binary

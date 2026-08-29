@@ -79,6 +79,17 @@ uv run invoke test    # Executa os testes com o pytest
 uv add <pacote>
 ```
 
+Duas formas equivalentes de abrir a documentação e a aplicação, caso prefira rodar direto
+em vez de usar as tarefas do `invoke`:
+
+```bash
+# Documentação (site do MkDocs), em http://127.0.0.1:8000
+uv run invoke docs
+
+# Aplicação Streamlit
+uv run streamlit run notebooks/06-aplicacao-streamlit.py
+```
+
 A versão do Python utilizada está fixada em [`.python-version`](.python-version); o `uv`
 instala e usa essa versão automaticamente.
 
