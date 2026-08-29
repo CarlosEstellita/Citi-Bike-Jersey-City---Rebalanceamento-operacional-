@@ -19,14 +19,16 @@ organizada, qual é o grão de cada registro e como a carga é reproduzida.
 
 ## Origem
 
-<span style="color:red">**Descreva o sistema de origem, a área responsável e em que formato
-os dados são publicados.**</span>
+[Citi Bike System Data](https://citibikenyc.com/system-data), recorte de Jersey City
+(prefixo `JC-`), publicado mensalmente pela Lyft Bikes and Scooters em bucket público
+(`https://s3.amazonaws.com/tripdata/`). Dado público, sem credencial necessária.
 
 ```
-CAMINHO_DA_ORIGEM  (caminho de rede, URI do bucket ou string de conexão)
+https://s3.amazonaws.com/tripdata/  (bucket S3 público)
 ```
 
-O caminho pode ser sobrescrito pela variável de ambiente `NOME_DA_VARIAVEL`.
+O caminho da base já unificada pode ser sobrescrito pela variável de ambiente
+`CITIBIKE_JC_DATA_PATH`.
 
 !!! warning "Dados sensíveis"
     Não versione caminhos que contenham nome de usuário, token ou host interno
@@ -34,49 +36,51 @@ O caminho pode ser sobrescrito pela variável de ambiente `NOME_DA_VARIAVEL`.
 
 ### Extração vigente
 
-<span style="color:red">**Identifique a extração em uso (nome, data) e o que mudou em
-relação à anterior. Se colunas foram acrescentadas ou removidas, liste-as.**</span>
+A base cobre setembro de 2015 a julho de 2026, com dois esquemas de cabeçalho: um antigo
+(até janeiro de 2021, em duas grafias) e um novo (a partir de fevereiro de 2021 — sem
+`bike_id`, `birth_year` nem `gender`, mas com `ride_id` e `rideable_type`). Ambos são
+unificados num esquema único de 19 colunas — ver `src/data/citibike.py`.
 
 | Coluna | Conteúdo |
 |:---|:---|
-| `nome_da_coluna` | &lt;o que ela representa&gt; |
-| `nome_da_coluna` | &lt;o que ela representa&gt; |
+| `ride_id` / `rideable_type` | Só existem no esquema novo |
+| `bike_id` / `birth_year` / `gender` | Só existem no esquema antigo |
+| `started_at`, `ended_at`, `trip_duration_sec`, estações, `member_casual` | Presentes em praticamente toda a base |
 
 ## Organização da origem
 
-<span style="color:red">**Explique o esquema de particionamento ou a estrutura de
-diretórios/tabelas da origem.**</span>
+Um arquivo `.zip` por mês, sem partições — cada arquivo contém um CSV com todas as viagens
+daquele mês.
 
 ```
-raiz_da_origem/
-├── particao_1=valor/
-│   ├── particao_2=valor/arquivo.parquet
-│   └── ...
-└── particao_1=valor/
+tripdata/ (bucket S3)
+├── JC-201509-citibike-tripdata.csv.zip
+├── JC-201510-citibike-tripdata.csv.zip
+└── ... (131 arquivos, um por mês)
 ```
 
 | Característica | Valor |
 |:---|---:|
-| Partições | &lt;n&gt; |
-| Arquivos | &lt;n&gt; |
-| Registros | &lt;n&gt; |
-| Colunas | &lt;n&gt; |
-| Volume na origem | &lt;n&gt; GB |
-| Período | &lt;aaaa a aaaa&gt; |
+| Arquivos | 131 |
+| Registros (unificados) | 6.799.804 |
+| Colunas (unificadas) | 19 |
+| Volume unificado | ~1,6 GB |
+| Período | 2015-09 a 2026-07 |
 
 ## Grão e conteúdo
 
-Cada linha é um(a) **&lt;grão do registro&gt;** (`coluna_identificadora`).
+Cada linha é uma **viagem individual** (par de estação/horário de partida e chegada; sem
+identificador único no esquema antigo, `ride_id` no esquema novo).
 
-<span style="color:red">**Descreva as dimensões disponíveis e, se a tabela for
-desnormalizada, quantas dimensões estão embutidas nela.**</span>
+Dimensões: estação de origem e destino (id, nome, coordenadas), horário (partida e
+chegada), tipo de bicicleta (esquema novo) e tipo de usuário. A tabela é desnormalizada —
+nome e coordenadas de estação se repetem a cada viagem.
 
-As métricas aditivas são:
+A métrica aditiva é:
 
 | Métrica | Descrição |
 |:---|:---|
-| `nome_da_metrica` | &lt;o que é contabilizado e em que unidade&gt; |
-| `nome_da_metrica` | &lt;o que é contabilizado e em que unidade&gt; |
+| `trip_duration_sec` | Duração da viagem, em segundos |
 
 ## Fluxo de dados no projeto
 
@@ -88,16 +92,15 @@ flowchart LR
     D --> E["notebooks<br/>figuras, tabelas e relatórios"]
 ```
 
-<span style="color:red">**Indique o notebook e o módulo responsáveis pela carga, e se ela é
-idempotente (pode ser reexecutada sem duplicar dado).**</span>
+A carga é feita por `src/data/citibike.py` (`baixar_arquivos` e `unificar_base`), acionada
+pelas tasks `uv run invoke ingestao` e `uv run invoke preparacao`. É idempotente: arquivos
+já baixados não são rebaixados, e a base unificada é reescrita do zero a cada execução, sem
+acumular duplicata.
 
 ## Fontes complementares
 
-Dados que não vêm da origem principal, mas entram na análise.
-
-| Arquivo | Conteúdo |
-|:---|:---|
-| `data/raw/arquivo.csv` | &lt;o que contém e para que serve&gt; |
+Não há fonte complementar — as três análises da equipe partem todas da mesma base
+unificada.
 
 ## Reprodução
 

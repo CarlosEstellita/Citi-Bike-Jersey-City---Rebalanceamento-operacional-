@@ -23,11 +23,14 @@ entrega chega ao usuário**, como ela é mantida em funcionamento e como o proje
 
 ## Plano de implantação
 
-<span style="color:red">**Descreva a forma da entrega e por que ela foi escolhida.**</span>
+A entrega é um painel Streamlit — escolhido por ser rápido de abrir (só lê artefatos já
+gerados, não recalcula nada pesado) e por reunir as três frentes num único lugar, sem
+exigir que quem consulta abra notebook nenhum.
 
 | Entrega | Consumidor | Meio | Frequência |
 |:---|:---|:---|:---|
-| &lt;o que é entregue&gt; | &lt;quem consome&gt; | &lt;relatório, painel, arquivo, API&gt; | &lt;sob demanda, mensal, diária&gt; |
+| Painel com as três análises | Equipe de operação e planejamento | Aplicação Streamlit (`uv run invoke app`) | Sob demanda |
+| Relatório final | Professor/avaliação | PDF (`reports/relatorio-final/`) | Entrega única |
 
 ```mermaid
 flowchart LR
@@ -36,17 +39,19 @@ flowchart LR
     C --> D["consumidor<br/>quem decide"]
 ```
 
-<span style="color:red">**Indique o que dispara a atualização (execução manual, agendamento,
-chegada de dado novo) e onde o artefato é publicado.**</span>
+A atualização é manual: reexecutar `uv run invoke ingestao` e `preparacao` para trazer
+meses novos, e os `03-preparacao-dados.ipynb`/`04-modelagem.ipynb` de cada frente para
+recalcular. O painel em si não precisa de nada além de reabrir — lê os artefatos do disco.
 
 ## Monitoramento e manutenção
 
-<span style="color:red">**Defina o que é acompanhado depois da entrega e com que
-periodicidade.**</span>
+Em produção de verdade, o que precisaria de acompanhamento contínuo:
 
 | O que monitorar | Como | Periodicidade | Ação se desviar |
 |:---|:---|:---|:---|
-| &lt;indicador&gt; | &lt;forma de medição&gt; | &lt;periodicidade&gt; | &lt;o que fazer&gt; |
+| Volume mensal de viagens | Comparar com o mês anterior | Mensal, a cada nova extração | Investigar se é sazonalidade ou falha na ingestão |
+| Estabilidade dos grupos (frentes 1 e 3) | Reexecutar a modelagem no período novo | A cada trimestre | Reavaliar se o protocolo/tipologia ainda se sustenta |
+| MAE do modelo de previsão | Comparar contra o baseline no período novo | Mensal | Reconsiderar se vale manter o modelo em vez do baseline |
 
 ??? note "O que costuma ser monitorado"
     - **execução**: a carga rodou, no horário previsto, sem erro;
@@ -61,28 +66,30 @@ comportamento esperado enquanto o problema não é resolvido.**</span>
 
 ### Retreinamento
 
-<span style="color:red">**Se houver modelo, diga quando ele é retreinado — por calendário,
-por queda de métrica ou por desvio de distribuição — e o que é preciso para reproduzir o
-treino.**</span>
+O modelo de previsão de demanda (frente 2) seria a reajustar por calendário, a cada
+trimestre — o suficiente para capturar sazonalidade sem precisar de infraestrutura de
+retreino automático. Reproduzir o treino é rodar `04-modelagem.ipynb` sobre uma nova
+extração da base.
 
 ## Relatório final
 
-<span style="color:red">**Aponte onde está o relatório que consolida todas as fases do
-projeto e, se houver, a apresentação de fechamento.**</span>
-
 | Artefato | Local |
 |:---|:---|
-| Relatório final | `docs/<arquivo>` ou `reports/<arquivo>` |
-| Apresentação | `docs/apresentacoes/<arquivo>` |
+| Relatório final | `reports/relatorio-final/relatorio-final.pdf` |
+| Apresentação | Não produzida nesta entrega |
 
 ## Revisão do projeto
 
 Retrospectiva de fechamento — o que levar para o próximo projeto.
 
-- **O que deu certo** — <span style="color:red">**a repetir.**</span>
-- **O que poderia ter sido melhor** — <span style="color:red">**sem atribuir culpa; o alvo é
-  o processo.**</span>
-- **O que fazer diferente** — <span style="color:red">**mudanças concretas de prática.**</span>
+- **O que deu certo** — três frentes com técnicas diferentes (clustering de estação,
+  regressão, clustering de janela) contando uma história coerente sobre o mesmo problema,
+  em vez de três variações da mesma análise.
+- **O que poderia ter sido melhor** — a divisão de quem faz o quê deveria ter sido
+  combinada e testada bem antes do prazo, não descoberta como problema técnico de última
+  hora.
+- **O que fazer diferente** — reservar tempo explícito para a documentação (`docs/`) ao
+  longo do projeto, não só no fim.
 
-<span style="color:red">**Registre também o que fica sob responsabilidade de quem após o
-encerramento: manutenção, acesso aos dados e ponto de contato.**</span>
+Depois do encerramento, a manutenção e o acesso aos dados ficam com a equipe — os dados são
+públicos e o pipeline é reproduzível a partir do repositório, sem dependência externa.

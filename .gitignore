@@ -185,3 +185,24 @@ cython_debug/
 
 # ruff
 .ruff_cache/
+
+# Dados: mantém a estrutura de pastas (.gitkeep), não versiona o conteúdo —
+# a camada bruta e a processada são reproduzidas com `uv run invoke ingestao`
+# e `uv run invoke preparacao` (ver docs/fonte-dados.md).
+data/raw/**
+data/processed/**
+data/external/**
+!data/**/.gitkeep
+
+# reports/ (figures, tables, notebooks executados) é versionado de propósito —
+# são os artefatos do projeto (entrega A7): o professor precisa ver os
+# gráficos e tabelas direto no repositório, sem precisar rodar nada.
+
+# Artefatos de compilação do LaTeX (relatório final) — só o .tex e o .pdf são
+# versionados, o resto é lixo de build gerado a cada `pdflatex`.
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

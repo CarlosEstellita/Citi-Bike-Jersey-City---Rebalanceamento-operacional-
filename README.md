@@ -1,33 +1,55 @@
-# <Título do projeto>
+# Citi Bike Jersey City — Rebalanceamento operacional
 
-Insira aqui uma introdução para que o leitor entenda o contexto e os problemas identificados. Tente apresentar uma justificativa para o projeto. É desejável que também se insira um [graphical abstract](https://www.elsevier.com/authors/tools-and-resources/visual-abstract).
+O Citi Bike Jersey City é um sistema de bicicletas compartilhadas com estações fixas, em
+operação contínua desde setembro de 2015. O uso não é uniforme: algumas estações acumulam
+bicicletas ao longo do dia, outras esvaziam, e hoje o rebalanceamento é reativo — a equipe
+de campo age depois que uma estação já ficou vazia ou saturada, não antes.
 
-## Objetivos e resultados chave
+Este projeto usa o histórico de viagens do sistema (6,8 milhões de registros, 2015-09 a
+2026-07) para atacar esse problema por três frentes complementares, cada uma conduzida como
+um ciclo CRISP-DM independente. O relatório completo está em
+[`reports/relatorio-final/relatorio-final.pdf`](reports/relatorio-final/relatorio-final.pdf).
 
-Em termos simples, os "Objetivos" se relacionam com a meta do projeto, e os "Resultados-Chave" expressam como essa meta será alcançada. Os Objetivos e resultados chave devem ser definidos no início de um projeto. A ideia é escolher uma métrica associada a um projeto e defini-la como o objetivo. Isso mostra a meta que você deseja alcançar. Em seguida, os resultados-chave são definidos para mostrar como atingir o objetivo. Os resultados principais são mensuráveis ​​e geralmente limitados a três a cinco por objetivo.
+## Objetivos e resultados-chave
 
-Em síntese, os objetivos estão ligados as entregas e os resultados chave aos passos que precisam se seguir para conseguir alcançar os resultados.
-Exemplo de objetivos e resultados chave aplicados a projetos de ciência de dados.
+- **Tipologia de estações** — agrupar estações por padrão real de uso, para apoiar decisão
+  de capacidade (onde ampliar, onde avaliar desativação).
+  - Perfil por estação (volume, concentração de pico, fim de semana, assinantes, duração)
+  - Clustering K-means, número de grupos escolhido pela silhueta
+  - Resultado: 2 grupos estáveis (alto uso / baixo uso) — menos que os 3 a 6 previstos
+- **Previsão de demanda** — estimar partidas por estação e horário, para reabastecimento
+  proativo.
+  - Regressão (random forest) validada em meses fora da amostra de treino
+  - Comparada sempre contra o baseline da média histórica
+  - Resultado: o baseline não foi superado — achado reportado como está
+- **Segmentação operacional** — agrupar janelas de tempo (estação, tipo de dia, hora) em
+  protocolos de rebalanceamento.
+  - Clustering DBSCAN sobre fluxo, duração e perfil de usuário
+  - Diagnóstico geográfico para confirmar que a segmentação não é só posição
+  - Resultado: 3 grupos + ruído, com o sinal mais valioso concentrado num grupo pequeno
 
- - Realizar uma análise exploratória de dados de <conjunto de dados>
-    - Indentificar variáveis, descrevê-las e definir os tipos de dados
-    - Realizar transformação de variáveis (codificação)
-    - Tratar de valores faltantes e valores discrepantes
-    - ...
- - Criar modelo de detecção de fakenews
-    - Realizar transformação de dados textuais utilizando o tf-idf
-    - ...
- - ...
+Os critérios técnicos de cada frente estão em
+[`docs/criterios-sucesso.md`](docs/criterios-sucesso.md), e a leitura honesta de cada um —
+inclusive os não atendidos — em [`docs/avaliacao.md`](docs/avaliacao.md).
 
 ## Conteúdo
 
-Utilize esta seção para descrever o que cada notebook faz. Se tiver gerado algum relatório, também utilize essa seção para descrevêlo. Isso facilitará a leitura.
+| Notebook / arquivo | O que faz |
+|:---|:---|
+| `notebooks/00-dicionario-dados.ipynb` | Apura e publica o dicionário de dados da base unificada |
+| `notebooks/02-analise-exploratoria-equipe.ipynb` | Análise exploratória compartilhada pela equipe |
+| `notebooks/individual/<integrante>/01-canvas-perguntas.md` | Canvas do problema e perguntas orientadas a dados de cada frente |
+| `notebooks/individual/<integrante>/02-relatorio-de-analise-e-insights` | Relatório individual de insights de cada integrante |
+| `notebooks/individual/<integrante>/03-preparacao-dados.ipynb` | Preparação dos dados de cada frente (grão, limpeza, período de referência) |
+| `notebooks/individual/<integrante>/04-modelagem.ipynb` | Modelagem de cada frente (clustering ou regressão) |
+| `notebooks/individual/<integrante>/05-avaliacao.ipynb` | Avaliação técnica de cada frente contra os critérios do canvas |
+| `notebooks/06-aplicacao-streamlit.py` | Aplicação que reúne as três frentes num único painel |
+| `reports/relatorio-final/relatorio-final.tex` | Fonte LaTeX do relatório final da equipe |
 
 ## Utilização
 
-Descreva aqui quais os passos necessários (dependências externas, comandos, etc.) para replicar o seu projeto. Instalação de dependências necessárias, criação de ambientes virtuais, etc. Este modelo é baseado em um projeto utilizando o [uv](https://docs.astral.sh/uv/) como gerenciador de dependências e ambientes virtuais. Você pode utilizar o `conda`, ambientes virtuais genéricos do Python ou até mesmo containers do docker. Mas tente fazer algo que seja facilmente reprodutível.
-
-Passos básicos com o `uv`:
+Este projeto usa o [uv](https://docs.astral.sh/uv/) como gerenciador de dependências e
+ambientes virtuais.
 
 ```bash
 # Instalar o uv (caso ainda não tenha)
@@ -38,6 +60,10 @@ uv sync
 
 # Instalar os hooks de pre-commit (ruff + nbstripout)
 uv run pre-commit install
+
+# Baixar os dados brutos e gerar a base unificada
+uv run invoke ingestao
+uv run invoke preparacao
 
 # Listar as tarefas disponíveis do projeto
 uv run invoke --list
@@ -51,47 +77,49 @@ uv run invoke test    # Executa os testes com o pytest
 
 # Adicionar uma nova dependência
 uv add <pacote>
-
-# Adicionar uma dependência de desenvolvimento ou de documentação
-uv add --group dev <pacote>
-uv add --group docs <pacote>
 ```
 
-A versão do Python utilizada está fixada em [`.python-version`](.python-version); o `uv` instala e usa essa versão automaticamente.
+A versão do Python utilizada está fixada em [`.python-version`](.python-version); o `uv`
+instala e usa essa versão automaticamente.
+
+Para recompilar o relatório final (`reports/relatorio-final/relatorio-final.pdf`) a partir
+do `.tex`, é necessária uma distribuição LaTeX (ex.: MiKTeX) — ver a extensão **LaTeX
+Workshop** do VS Code, já configurada em [`.vscode/settings.json`](.vscode/settings.json).
 
 ## Desenvolvedores
- - [Contribuidor 1](http://github.com/contribuidor_1)
- - [Contribuidor 2](http://github.com/contribuidor_2)
+
+- Carlos Estellita — segmentação operacional
+- Eulidio Regadas — previsão de demanda
+- Alisson Nobre — tipologia de estações
 
 ## Organização de diretórios
 
-> **Nota**: essa seção é somente para entendimento do usuário do template. Por favor removê-la quando for atualizar este `README.md`
-
 ```
 .
-├── .github/                # Templates de issues/PRs e CODEOWNERS
-├── data/                   # Diretório contendo todos os arquivos de dados (Geralmente está no git ignore ou git LFS)
-│   ├── external/           # Arquivos de dados de fontes externas
-│   ├── processed/          # Arquivos de dados processados
-│   └── raw/                # Arquivos de dados originais, imutáveis
+├── data/                   # Dados do projeto (fora do git; reproduzido com `invoke ingestao`/`preparacao`)
+│   ├── processed/           # Base unificada e tabelas preparadas por integrante
+│   └── raw/                 # Arquivos mensais baixados da fonte, sem alteração
 ├── docs/                   # Documentação do projeto publicada com o MkDocs
-├── models/                 # Modelos treinados e serializados, predições ou resumos de modelos
-├── notebooks/              # Diretório contendo todos os notebooks utilizados nos passos
-├── references/             # Dicionários de dados, manuais e todo o material exploratório
-├── reports/                # Análises geradas como html, latex, etc
-│   └── figures/            # Imagens utilizadas nas análises
-├── src/                    # Código fonte utilizado nesse projeto
-│   ├── data/               # Classes e funções utilizadas para download e processamento de dados
-│   ├── deployment/         # Classes e funções utilizadas para implantação do modelo
-│   └── model/              # Classes e funções utilizadas para modelagem
+├── notebooks/
+│   ├── 00-dicionario-dados.ipynb
+│   ├── 02-analise-exploratoria-equipe.ipynb
+│   ├── 06-aplicacao-streamlit.py
+│   └── individual/<integrante>/   # Canvas, preparação, modelagem e avaliação de cada frente
+├── references/             # Dicionário de dados publicado
+├── reports/                # Figuras, tabelas e o relatório final (versionados)
+│   ├── figures/
+│   ├── tables/
+│   └── relatorio-final/
+├── src/
+│   ├── config.py            # Caminhos e paleta compartilhados pelo projeto
+│   ├── data/                # Ingestão, unificação e dicionário da base do Citi Bike
+│   └── utils/                # Utilidades de notebook (estilo, salvar figura/tabela)
 ├── tests/                  # Testes automatizados executados com o pytest
 ├── .pre-commit-config.yaml # Hooks de qualidade executados antes de cada commit (ruff, nbstripout)
 ├── .python-version         # Versão do Python utilizada pelo uv para criar o ambiente
-├── LICENSE                 # Licença do projeto
 ├── mkdocs.yml              # Configuração do site de documentação
 ├── pyproject.toml          # Arquivo de dependências para reprodução do projeto
-├── uv.lock                 # Arquivo com subdependências do projeto principal (lockfile do uv)
-├── README.md               # Informações gerais do projeto
-└── tasks.py                # Arquivo com funções para criação de tarefas utilizadas pelo invoke
-
+├── uv.lock                 # Lockfile do uv
+├── README.md               # Este arquivo
+└── tasks.py                # Tarefas do invoke (ingestao, preparacao, app, docs, lint, test)
 ```

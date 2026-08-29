@@ -1,0 +1,5 @@
+﻿sinalizador;linhas;pct_da_base
+trip_duration_sec < 0;95;0,001
+trip_duration_sec > 24h;6138;0,09
+latitude/longitude == 0 (origem ou destino);787;0,012
+birth_year < 1920;423;0,006

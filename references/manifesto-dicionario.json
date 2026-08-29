@@ -1,0 +1,20 @@
+{
+  "base": "citibike_jc_unified.csv",
+  "linhas": 6799804,
+  "colunas": 19,
+  "periodo": [
+    "2015-09",
+    "2026-07"
+  ],
+  "arquivos_de_origem": 131,
+  "colunas_somente_formato_novo": [
+    "ride_id",
+    "rideable_type"
+  ],
+  "colunas_somente_formato_antigo": [
+    "bike_id",
+    "birth_year",
+    "gender"
+  ],
+  "pct_preenchido_medio": 85.46
+}

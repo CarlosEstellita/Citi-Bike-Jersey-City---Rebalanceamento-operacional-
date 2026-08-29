@@ -1,0 +1,113 @@
+﻿;nome_estacao;lat;lng;tipo
+0;Grove St PATH;40,71941;-74,04309;alto uso
+1;River St & Newark St;40,73672227316332;-74,02900660353771;alto uso
+2;Hoboken Terminal - Hudson St & Hudson Pl;40,73593758446329;-74,03030455112457;alto uso
+3;Bergen Ave & Sip Ave;40,73100888698729;-74,06443700194359;alto uso
+4;Hamilton Park;40,727595966;-74,044247311;alto uso
+5;11 St & Washington St;40,74998490907138;-74,02715027332306;alto uso
+6;Exchange Pl;40,71636596185077;-74,034343957901;alto uso
+7;River St & 1 St;40,73721535335381;-74,02886540972803;alto uso
+8;Newport PATH;40,7272235;-74,0337589;alto uso
+9;14 St Ferry - 14 St & Shipyard Ln;40,75296063046496;-74,02435272932053;alto uso
+10;Columbus Park - Clinton St & 9 St;40,74816121065146;-74,0324530005455;alto uso
+11;South Waterfront Walkway - Sinatra Dr & 1 St;40,73698221818716;-74,02778059244156;alto uso
+12;8 St & Washington St;40,74598388291562;-74,02819901704788;alto uso
+13;Hoboken Ave at Monmouth St;40,73520838045357;-74,04696375131607;alto uso
+14;Newport Pkwy;40,7287448;-74,0321082;alto uso
+15;Marin Light Rail;40,71458403535893;-74,04281705617905;alto uso
+16;12 St & Sinatra Dr N;40,75060414236896;-74,02402013540268;alto uso
+17;Newark St & Washington St;40,73681;-74,0309;alto uso
+18;Madison St & 1 St;40,73879;-74,0393;alto uso
+19;City Hall - Washington St & 1 St;40,73736;-74,03097;alto uso
+20;Church Sq Park - 5 St & Park Ave;40,74265933273143;-74,03223305940628;alto uso
+21;Columbus Drive;40,71835519823214;-74,03891444206238;alto uso
+22;Clinton St & 7 St;40,74542;-74,03332;alto uso
+23;4 St & River St;40,7408139;-74,0274062;alto uso
+24;9 St HBLR - Jackson St & 8 St;40,74790720968899;-74,03841152787209;alto uso
+25;Warren St;40,7211236;-74,03805095;alto uso
+26;Willow Ave & 12 St;40,7518674823282;-74,03037697076797;alto uso
+27;Newark Ave;40,72152515;-74,046304543;alto uso
+28;Manila & 1st;40,72165072487999;-74,04288411140442;alto uso
+29;City Hall;40,7177325;-74,043845;alto uso
+30;Liberty Light Rail;40,7112423;-74,0557013;alto uso
+31;Marshall St & 2 St;40,740802;-74,042521;alto uso
+32;Southwest Park - Jackson St & Observer Hwy;40,73755127245804;-74,04166370630264;alto uso
+33;Washington St;40,7242941;-74,0354826;alto uso
+34;7 St & Monroe St;40,74641264837719;-74,03797701001167;alto uso
+35;4 St & Grand St;40,7422579775645;-74,03511106967926;alto uso
+36;Brunswick St;40,7241765;-74,0506564;alto uso
+37;Clinton St & Newark St;40,73743;-74,03571;alto uso
+38;Stevens - River Ter & 6 St;40,74313282710551;-74,02698867022991;alto uso
+39;Grand St;40,71517767732029;-74,03768330812454;alto uso
+40;McGinley Square;40,7253399253558;-74,06762212514877;alto uso
+41;Bloomfield St & 15 St;40,75453;-74,02658;alto uso
+42;JC Medical Center;40,71539114317;-74,04969155788422;alto uso
+43;Adams St & 2 St;40,73981372311843;-74,03690412640572;alto uso
+44;Van Vorst Park;40,71848892;-74,047726625;alto uso
+45;2 St & Park Ave;40,73915272763701;-74,0330819785595;alto uso
+46;Morris Canal;40,7124188237569;-74,03852552175522;alto uso
+47;Brunswick & 6th;40,72601172964625;-74,05038893222809;alto uso
+48;Jersey & 3rd;40,72333158646436;-74,04595255851744;alto uso
+49;Baldwin at Montgomery;40,7236589;-74,0641943;alto uso
+50;Adams St & 12 St;40,751889392240685;-74,03329162748534;alto uso
+51;Journal Square;40,73367;-74,0625;alto uso
+52;6 St & Grand St;40,7443978330956;-74,03450086712837;alto uso
+53;Hilltop;40,7311689;-74,0575736;alto uso
+54;Paulus Hook;40,7141454;-74,0335519;alto uso
+55;Communipaw Ave & Pacific Ave;40,711354;-74,062446;alto uso
+56;Monmouth & 6th;40,72568548362901;-74,04879033565521;alto uso
+57;Jersey & 6th St;40,72528910781132;-74,04557168483734;alto uso
+58;Dixon Mills;40,721630142638354;-74,04996782541275;alto uso
+59;Riverview Park;40,7443187;-74,0439909;alto uso
+60;Montgomery St;40,71942;-74,05099;alto uso
+61;Harborside;40,7192517;-74,034234;alto uso
+62;Oakland Ave;40,7376037;-74,0524783;alto uso
+63;Pershing Field;40,742677141;-74,051788633;alto uso
+64;Lincoln Park;40,7246050998869;-74,07840594649315;alto uso
+65;Essex Light Rail;40,7127742;-74,0364857;alto uso
+66;Lafayette Park;40,71346382669195;-74,06285852193832;alto uso
+67;Christ Hospital;40,734785818;-74,050443636;alto uso
+68;York St & Marin Blvd;40,716615000830494;-74,0424120426178;alto uso
+69;Bergen Ave;40,722103786686034;-74,07145500183105;alto uso
+70;Dr. Lena Edwards Park;40,713203;-74,058261;alto uso
+71;Fairmount Ave;40,72572613742557;-74,07195925712585;alto uso
+72;Communipaw & Berry Lane;40,71435836870427;-74,06661093235016;alto uso
+73;Mama Johnson Field - 4 St & Jackson St;40,74313993965626;-74,04004096984863;alto uso
+74;Monroe St & 11 St;40,7501091128573;-74,036636745998;alto uso
+75;Heights Elevator;40,74871594538023;-74,04044330120087;alto uso
+76;Madison St & 10 St;40,74994325412246;-74,03586477041245;alto uso
+77;Washington St & Morgan St;40,71944579304272;-74,03689158686865;alto uso
+78;Dey St;40,737711;-74,066921;alto uso
+79;Astor Place;40,71928220070702;-74,07126188278198;alto uso
+80;Glenwood Ave;40,72755146730012;-74,07106071710587;alto uso
+81;5 Corners Library;40,73496102000952;-74,0595030784607;alto uso
+82;Leonard Gordon Park;40,74590996631558;-74,0572714805603;alto uso
+83;Grand St & 14 St;40,75409;-74,0316;alto uso
+84;Union St;40,7182113;-74,0836394;baixo uso
+85;Jackson Square;40,71113;-74,0789;baixo uso
+86;West Side Ave Light Rail;40,714964;-74,08829;baixo uso
+87;Arlington Ave & Bramhall Ave;40,713225;-74,070645;alto uso
+88;Harrison St & 4 St;40,74312966983124;-74,0407342210294;alto uso
+89;Bay St & Washington St;40,720216;-74,03656;alto uso
+90;Carteret Ave & Arlington Ave;40,709142;-74,074553;baixo uso
+91;Union St & Bergen Ave;40,71575;-74,07887;alto uso
+92;Garfield Light Rail;40,710526;-74,070112;baixo uso
+93;Mallory Ave & Roosevelt Ave;40,72203;-74,08596;baixo uso
+94;Bergen Ave & Stegman St;40,70657545063453;-74,0867006778717;baixo uso
+95;MLK Dr & Bramhall Ave;40,71647;-74,07413;alto uso
+96;West Side Ave & Stegman Pkwy;40,71087;-74,09368;baixo uso
+97;Arlington Ave & Wilkinson Ave;40,704503;-74,07721;baixo uso
+98;Caven Point Recreation Fields;40,69222;-74,08025;baixo uso
+99;Danforth Light Rail;40,69277;-74,0878;baixo uso
+100;Van Nostrand Ave & Ocean Ave;40,69983;-74,08416;baixo uso
+101;Danforth Ave & Sullivan Dr;40,70436;-74,09811;baixo uso
+102;Richard St Light Rail;40,6990691577764;-74,07915010654774;baixo uso
+103;Grant Ave & MLK Dr;40,70919832245443;-74,08084273338318;baixo uso
+104;Culver Ave & JFK Blvd;40,71005;-74,08576;baixo uso
+105;Wade St & MLK Dr;40,7017;-74,08952;baixo uso
+106;Danforth Ave & JFK Blvd;40,70056;-74,09474;baixo uso
+107;Ocean Ave & New St;40,6968;-74,08862;baixo uso
+108;MLK Dr & Bayview Ave;40,7071;-74,08335;baixo uso
+109;Claremont Ave & JFK Blvd;40,71188950748599;-74,08384994659119;baixo uso
+110;Ferris Triangle Park;40,69877;-74,09216;baixo uso
+111;Woodlawn Ave & Sterling Ave;40,7073;-74,09243;baixo uso

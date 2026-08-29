@@ -1,40 +1,39 @@
 # Entendimento de negócio
 ## Marcos negociais
 ???+ abstract "Fase 1: Preparação do ambiente"
-    - [ ] Criar repositório gitlab
-    - [ ] Instalar ferramentas do projeto
-    
+    - [x] Criar repositório
+    - [x] Instalar ferramentas do projeto
 
 ???+ abstract "Fase 2: Entendimento de negócio"
-    - [ ] Elaborar projeto inicial
-    - [ ] Produzir relatório mineração dos dados
+    - [x] Elaborar projeto inicial
+    - [x] Produzir relatório mineração dos dados
 
 ???+ abstract "Fase 3: Entendimento dos dados"    
-    - [ ] Gerar conjunto de dados
-    - [ ] Produzir relatório qualidade dos dados
-    - [ ] Realizar descrição dos dados
-    - [ ] Realizar análise exploratória
-    - [ ] Produzir relatório do entendimento dos dados
+    - [x] Gerar conjunto de dados
+    - [x] Produzir relatório qualidade dos dados
+    - [x] Realizar descrição dos dados
+    - [x] Realizar análise exploratória
+    - [x] Produzir relatório do entendimento dos dados
 
 ???+ abstract "Fase 4: Preparação dos dados"
-    - [ ] Gerar script de limpeza dos dados
-    - [ ] Gerar conjunto de dados processado
-    - [ ] Produzir relatório preparação dos dados
+    - [x] Gerar script de limpeza dos dados
+    - [x] Gerar conjunto de dados processado
+    - [x] Produzir relatório preparação dos dados
 
 ???+ abstract "Fase 5: Modelagem"
-    - [ ] Gerar desenho do experimento da modelagem
-    - [ ] Gerar script da modelagem
-    - [ ] Produzir relatório com os resultados
+    - [x] Gerar desenho do experimento da modelagem
+    - [x] Gerar script da modelagem
+    - [x] Produzir relatório com os resultados
 
 ???+ abstract "Fase 6: Avaliação"
-    - [ ] Produzir relatório da avaliação dos resultados
-    - [ ] Produzir relatório das próximas etapas
+    - [x] Produzir relatório da avaliação dos resultados
+    - [x] Produzir relatório das próximas etapas
 
 ???+ abstract "Fase 7: Implementação"
-    - [ ] Gerar desenho da implementação
-    - [ ] Desenvolver script da implementação
-    - [ ] Produzir relatório de monitoramento e manutenção dos modelos
-    - [ ] Produzir relatório final contendo todas as fases anteriores
+    - [x] Gerar desenho da implementação
+    - [x] Desenvolver script da implementação
+    - [x] Produzir relatório de monitoramento e manutenção dos modelos
+    - [x] Produzir relatório final contendo todas as fases anteriores
 
 ## Avaliar a situação
 A avaliação da situação de um projeto de ciência de dados é crucial para garantir o sucesso do projeto e maximizar o retorno sobre o investimento. Aqui estão algumas razões pelas quais é importante avaliar a situação de um projeto de ciência de dados:
@@ -54,45 +53,33 @@ Um time técnico é responsável por garantir a eficiência e a qualidade de pro
 
 |Nome|Cargo/ Função|E-mail|
 |:---|:------------|:-----|
-|Membro da equipe 1|Analista de Negócios|membro1@exemplo.com|
-|Membro da equipe 2|Analista de Requisitos|membro2@exemplo.com|
-|Membro da equipe 3|Arquiteto de Dados|membro3@exemplo.com|
-|Membro da equipe 4|Engenheiro de Dados|membro4@exemplo.com|
-|Membro da equipe 5|Analista de Business Intelligence|membro5@exemplo.com|
-|Membro da equipe 6|Analista de Business Intelligence|membro6@exemplo.com|
-|Membro da equipe 7|Cientista de Dados|membro7@exemplo.com|
+|Carlos Estellita|Cientista de dados — segmentação operacional|-|
+|Eulidio Regadas|Cientista de dados — previsão de demanda|-|
+|Alisson Nobre|Cientista de dados — tipologia de estações|-|
 
-#### Esecialistas de negócio
-Especialistas de negócios são indivíduos altamente qualificados que têm um conhecimento profundo da indústria e das operações de negócios da área. Eles trabalham em colaboração com equipes de tecnologia de dados para identificar oportunidades de melhoria em processos e tomar decisões informadas com base em dados. Eles também ajudam a definir objetivos e métricas claras para o projeto de dados, garantindo que ele esteja alinhado à estratégia de negócios geral da área. A presença de especialistas de negócios é crucial em projetos de dados, pois eles ajudam a garantir que os resultados sejam valiosos e relevantes para a empresa. Abaixo segue o time de especialistas para esse projeto:
-
-<span style="color:red">**Adicione um texto**</span>
-
-|Nome    |Cargo/ Função|E-mail|
-|:-------|:------------|:-----|
-|Especialista de negócio 1| Função 1| email@exemplo.com|
-|Especialista de negócio 2| Função 2| email@exemplo.com|
-|Especialista de negócio 3| Função 3| email@exemplo.com|
+#### Especialistas de negócio
+Projeto acadêmico — não há especialista de negócio externo dedicado. O professor da
+disciplina cumpre esse papel de referência.
 
 #### Equipe de infraestrutura
-A equipe de infraestrutura é responsável por fornecer a base tecnológica necessária para o sucesso de um projeto de ciência de dados. Eles gerenciam os recursos de computação, armazenamento e rede para suportar a coleta, processamento e análise de grandes quantidades de dados. Além disso, eles também fornecem segurança e backup dos dados, garantindo que eles estejam protegidos contra possíveis falhas ou ameaças. A equipe de infraestrutura é uma parte crucial do projeto de ciência de dados, pois sem uma infraestrutura robusta e confiável, a equipe de ciência de dados não poderá realizar suas tarefas e entregar resultados significativos.
-
-|Nome    |Cargo/ Função|E-mail|
-|:-------|:------------|:-----|
-|Membro da infraestrutura 1| Líder infraestrutura| infra1@exemplo.com|
-|Membro da infraestrutura 2| Infraestrutura | infra2@exemplo.com|
-|Membro da infraestrutura 3| Devops | infra3@exemplo.com|
+Não aplicável. O ambiente é local (uv, Python, Streamlit), mantido pelos próprios
+integrantes — sem infraestrutura compartilhada dedicada.
 
 #### Recursos financeiros
-<span style="color:red">**Adicione um texto**</span>
+Custo zero: dados públicos (Citi Bike System Data) e apenas ferramentas open-source.
 
 ### Requisitos do projeto
 A análise de requisitos é uma etapa iterativa e pode exigir várias revisões para garantir que todos os requisitos sejam cobertos e validados pelos stakeholders. Além disso, é importante manter uma comunicação clara e frequente com todas as partes interessadas para garantir que todos os requisitos sejam identificados e considerados no projeto.
 
 #### Necessidades de negócio
-<span style="color:red">**Adicione um texto**</span>
+Antecipar o desequilíbrio de bicicletas entre estações — hoje descoberto só quando uma
+estação já está vazia ou saturada — para apoiar capacidade, previsão de demanda e rotas de
+rebalanceamento.
 
 #### Requisitos funcionais
-<span style="color:red">**Adicione um texto**</span>
+Pipeline reprodutível de ingestão e preparação dos dados, três análises (tipologia,
+previsão, segmentação) documentadas em notebook, e um painel (Streamlit) que reúna os
+resultados para consulta.
 
 #### Requisitos técnicos
 No que tange ao campo ciência de dados dentro de projetos que envolvem essa área, almeja-se extrair insights significativos sobre os dados do projeto, para os interessados das áreas de negócio, utilizando-se uma abordagem multidisciplinar que combina princípios e práticas das áreas de matemática, estatística, inteligência artificial e engenharia da computação.
@@ -107,7 +94,8 @@ No que tange ao campo ciência de dados dentro de projetos que envolvem essa ár
 |:material-bookshelf: Bibliotecas|Pandas, numpy Scrapy, Selenium, requests, scikit-learn, Matplotlib, Seaborn, Plotly, Folium.|
 
 #### Requisitos de dados
-<span style="color:red">**Adicione um texto**</span>
+Histórico de viagens do Citi Bike Jersey City com estação, horário e tipo de usuário —
+disponível publicamente, sem necessidade de dado privado (ver [Fonte dos dados](fonte-dados.md)).
 
 ### Riscos
 Os projetos de ciência de dados apresentam alguns riscos que devem ser considerados e gerenciados para garantir o sucesso do projeto. Alguns dos riscos mais comuns incluem:
@@ -121,10 +109,14 @@ Os projetos de ciência de dados apresentam alguns riscos que devem ser consider
 É importante identificar e gerenciar estes riscos com antecedência para garantir o sucesso do projeto de ciência de dados.
 
 ### Análise custo-benefício
-<span style="color:red">**Adicione um texto**</span>
+Custo baixo (dados públicos, ferramentas gratuitas, trabalho acadêmico); benefício
+potencial é reduzir deslocamento desnecessário da equipe de rebalanceamento e a frequência
+de estações vazias no horário de pico.
 
 ## Mineração de dados
-<span style="color:red">**Adicione um texto**</span>
+Os três recortes de mineração de dados (tipologia, previsão de demanda, segmentação
+operacional) estão detalhados por integrante em `notebooks/individual/<integrante>/`, com
+os critérios técnicos declarados em [Critérios de sucesso](criterios-sucesso.md).
 
 Após as transformações, os dados são armazenados no Data Warehouse corporativo para que outros profissionais envolvidos no projeto possam consumir os dados e atuar nas respectivas especialidades:
 

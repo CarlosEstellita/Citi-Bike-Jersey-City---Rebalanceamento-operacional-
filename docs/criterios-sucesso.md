@@ -21,85 +21,86 @@ objetivo está descrito no formato de história de usuário (**Como** / **Quero*
 
 | # | Objetivo de negócio | Solicitante (papel) | Entrega principal |
 |:-:|:---|:---|:---|
-| 1 | &lt;Objetivo 1&gt; | &lt;Papel do solicitante&gt; | &lt;Entrega principal&gt; |
-| 2 | &lt;Objetivo 2&gt; | &lt;Papel do solicitante&gt; | &lt;Entrega principal&gt; |
-| 3 | &lt;Objetivo 3&gt; | &lt;Papel do solicitante&gt; | &lt;Entrega principal&gt; |
+| 1 | Tipologia de estações | Planejamento de capacidade | `notebooks/individual/alisson-nobre/` |
+| 2 | Previsão de demanda | Reabastecimento | `notebooks/individual/eulidio-regadas/` |
+| 3 | Segmentação operacional | Rebalanceamento diário | `notebooks/individual/carlos-estellita/` |
 
 ---
 
-## 1. &lt;Objetivo 1&gt;
+## 1. Tipologia de estações
 
-???+ success "&lt;Objetivo 1&gt;"
-    **Como** &lt;papel do solicitante&gt;<br>
-    **Quero** &lt;o que a pessoa quer obter&gt;<br>
-    **Para** &lt;qual decisão ou entrega isso viabiliza&gt;<br>
-    **Objetivo** &lt;o resultado de negócio esperado&gt;
-
-    **Critérios de aceite:**
-
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
-
-    **Entrega:** <span style="color:red">**Aponte o artefato — notebook, tabela, figura ou
-    relatório — e onde ele fica no repositório**</span>
-
-## 2. &lt;Objetivo 2&gt;
-
-???+ success "&lt;Objetivo 2&gt;"
-    **Como** &lt;papel do solicitante&gt;<br>
-    **Quero** &lt;o que a pessoa quer obter&gt;<br>
-    **Para** &lt;qual decisão ou entrega isso viabiliza&gt;<br>
-    **Objetivo** &lt;o resultado de negócio esperado&gt;
+???+ success "Tipologia de estações"
+    **Como** responsável por planejamento de capacidade<br>
+    **Quero** uma tipologia das estações por padrão real de uso<br>
+    **Para** decidir onde ampliar capacidade e quais estações avaliar para desativação<br>
+    **Objetivo** substituir a avaliação caso a caso por um agrupamento sistemático
 
     **Critérios de aceite:**
 
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
+    - [x] Perfil calculado para todas as estações com volume mínimo no período de referência
+    - [ ] Entre 3 e 6 grupos identificados — obteve-se 2 (silhueta bem acima do mínimo, mas
+      fora do intervalo esperado)
+    - [x] Tipologia estável entre duas metades temporais independentes
 
-    **Entrega:** <span style="color:red">**Aponte o artefato e onde ele fica no
-    repositório**</span>
+    **Entrega:** `notebooks/individual/alisson-nobre/04-modelagem.ipynb` e `05-avaliacao.ipynb`
 
-    !!! warning "Ressalva (opcional)"
-        Use um bloco como este quando um critério não puder ser cumprido integralmente —
-        explique **o que falta**, **por quê** e **o que foi entregue no lugar**.
+## 2. Previsão de demanda
 
-## 3. &lt;Objetivo 3&gt;
-
-???+ success "&lt;Objetivo 3&gt;"
-    **Como** &lt;papel do solicitante&gt;<br>
-    **Quero** &lt;o que a pessoa quer obter&gt;<br>
-    **Para** &lt;qual decisão ou entrega isso viabiliza&gt;<br>
-    **Objetivo** &lt;o resultado de negócio esperado&gt;
+???+ success "Previsão de demanda"
+    **Como** responsável por reabastecimento<br>
+    **Quero** estimar partidas por estação, tipo de dia e hora<br>
+    **Para** planejar reposição antes do pico, não depois<br>
+    **Objetivo** substituir o reabastecimento reativo por um proativo
 
     **Critérios de aceite:**
 
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
-    - [ ] <span style="color:red">**Adicione um critério verificável**</span>
+    - [ ] MAE do modelo pelo menos 20% menor que o baseline (média histórica) — não
+      atendido; o modelo não superou o baseline
+    - [x] R² ≥ 0,5 no conjunto de teste
 
-    **Entrega:** <span style="color:red">**Aponte o artefato e onde ele fica no
-    repositório**</span>
+    **Entrega:** `notebooks/individual/eulidio-regadas/04-modelagem.ipynb` e `05-avaliacao.ipynb`
+
+    !!! warning "Ressalva"
+        A média histórica por estação/hora já é competitiva com o modelo — achado
+        registrado como está, sem forçar um resultado melhor. Ver `05-avaliacao.ipynb`.
+
+## 3. Segmentação operacional
+
+???+ success "Segmentação operacional"
+    **Como** responsável pelo rebalanceamento diário<br>
+    **Quero** agrupar janelas de operação (estação, tipo de dia, hora) em protocolos<br>
+    **Para** orientar a equipe de campo sem decisão caso a caso<br>
+    **Objetivo** reduzir o número de janelas em saldo extremo
+
+    **Critérios de aceite:**
+
+    - [x] Entre 3 e 5 grupos (excluindo ruído)
+    - [x] Silhueta média ≥ 0,25
+    - [ ] Nenhum grupo com menos de 5% das janelas — os dois grupos de maior saldo líquido
+      somam só 0,4%
+    - [x] Ruído do DBSCAN entre 2% e 15%
+
+    **Entrega:** `notebooks/individual/carlos-estellita/04-modelagem.ipynb` e `05-avaliacao.ipynb`
 
 ---
 
 ## Consolidado dos critérios de aceite
 
-| Objetivo | Critérios de aceite | Concluídos | Observação |
+| Objetivo | Critérios de aceite | Atendidos | Observação |
 |:---|:-:|:-:|:---|
-| 1. &lt;Objetivo 1&gt; | 0 | 0 | — |
-| 2. &lt;Objetivo 2&gt; | 0 | 0 | — |
-| 3. &lt;Objetivo 3&gt; | 0 | 0 | — |
-| **Total** | **0** | **0** | |
+| 1. Tipologia de estações | 3 | 2 | Número de grupos ficou abaixo do esperado |
+| 2. Previsão de demanda | 2 | 1 | Modelo não superou o baseline |
+| 3. Segmentação operacional | 4 | 3 | Grupos de maior saldo são pequenos demais |
+| **Total** | **9** | **6** | |
 
 ## Pendências de dados
 
-Critérios em aberto que **não dependem de análise**, e sim de dado que não veio na origem.
-Registre aqui para que a conversa com a área provedora tenha uma lista objetiva.
-
 | # | Pendência | Destrava |
 |:-:|:---|:---|
-| 1 | <span style="color:red">**Qual dado falta**</span> | <span style="color:red">**Que critério(s) isso libera**</span> |
+| 1 | Dado de clima e calendário de eventos | Melhoraria a previsão de demanda (frente 2) |
+| 2 | Observação do sistema após implantação de um protocolo | Único jeito de medir o critério de sucesso do negócio (redução de janelas em saldo extremo) |
 
 !!! info "Fonte"
-    <span style="color:red">**Cite o documento de origem destes critérios (ata, termo de
-    abertura, documento de requisitos) e a sua versão.**</span>
+    Critérios definidos pela própria equipe em cada canvas individual
+    (`notebooks/individual/<integrante>/01-canvas-perguntas.md`) — não há documento de
+    abertura externo, por se tratar de projeto acadêmico.

@@ -21,34 +21,44 @@ processo foi conduzido corretamente, e o que fazer em seguida.
 
 ## Confronto com os critérios de aceite
 
-Cada critério de aceite comparado com o que foi efetivamente entregue.
+Cada critério de aceite comparado com o que foi efetivamente entregue — detalhe completo em
+cada `05-avaliacao.ipynb` e no relatório final (`reports/relatorio-final/relatorio-final.pdf`).
 
 | Objetivo | Critério de aceite | Situação | Evidência |
 |:---|:---|:---|:---|
-| &lt;n&gt; | &lt;critério&gt; | atendido / parcial / não atendido | &lt;figura, tabela ou notebook que comprova&gt; |
-| &lt;n&gt; | &lt;critério&gt; | atendido / parcial / não atendido | &lt;figura, tabela ou notebook que comprova&gt; |
+| 1 | Entre 3 e 6 grupos de estação | não atendido (k=2) | `alisson-nobre/05-avaliacao.ipynb` |
+| 1 | Silhueta ≥ 0,3 e nenhum grupo < 5% | atendido | idem |
+| 2 | MAE 20% menor que o baseline | não atendido | `eulidio-regadas/05-avaliacao.ipynb` |
+| 2 | R² ≥ 0,5 | atendido | idem |
+| 3 | 3 a 5 grupos, silhueta ≥ 0,25, ruído 2–15% | atendido | `carlos-estellita/05-avaliacao.ipynb` |
+| 3 | Nenhum grupo < 5% das janelas | não atendido | idem |
 
-<span style="color:red">**Escreva a leitura consolidada: quantos critérios foram atendidos,
-quais ficaram em aberto e o que isso significa para o negócio.**</span>
+6 de 9 critérios técnicos foram atendidos. Os três que não foram têm uma leitura em comum:
+a estrutura real dos dados é mais simples e mais concentrada do que os critérios assumiram
+a priori — não é falha de execução, é o que os dados mostraram.
 
 ### Critérios não atendidos
 
 | Critério | Causa | Natureza |
 |:---|:---|:---|
-| &lt;critério&gt; | &lt;o que impediu&gt; | dado indisponível / restrição técnica / mudança de escopo |
+| Número de grupos (frentes 1 e 3) | A estrutura real tem menos regimes distintos do que o esperado | mudança de escopo — critério redefinido pelo achado, não pelo dado faltando |
+| MAE do modelo de previsão | A média histórica já captura o sinal previsível disponível | restrição técnica — falta variável (clima, eventos) que explicaria o resto |
 
-<span style="color:red">**Para cada item, diga o que destravaria e de quem depende.**</span>
+Destravar o critério de MAE depende de conseguir dado externo de clima/eventos. Os
+critérios de número de grupos não têm "destrave" — são achados sobre os dados, não algo a
+resolver com mais dado ou mais tempo.
 
 ## Revisão do processo
 
 Retrospectiva da condução, independente do resultado.
 
-- **O que funcionou** — <span style="color:red">**práticas a repetir em outros
-  projetos.**</span>
-- **O que atrasou** — <span style="color:red">**gargalos: acesso a dado, retrabalho,
-  dependência externa, escopo mal definido.**</span>
-- **O que foi esquecido** — <span style="color:red">**etapas puladas ou validações que
-  faltaram; se alguma exige correção, registre como ação.**</span>
+- **O que funcionou** — reportar critério não atendido como não atendido, sem reinterpretar
+  para caber no resultado; e testar cada notebook de ponta a ponta antes de considerá-lo
+  pronto, o que pegou vários bugs reais antes de virarem resultado errado.
+- **O que atrasou** — dois dos três integrantes tiveram problema técnico e não conseguiram
+  concluir a própria preparação/modelagem/avaliação (A3-A5) a tempo.
+- **O que foi esquecido** — a documentação deste site (`docs/`) ficou para o fim, depois de
+  notebooks, aplicação e relatório final já prontos.
 
 ??? note "Perguntas que ajudam nesta revisão"
     - alguma conclusão está apoiada em dado que não foi conferido?
@@ -62,10 +72,12 @@ Retrospectiva da condução, independente do resultado.
 Decisão sobre o destino do projeto, com base nas duas seções anteriores.
 
 !!! info "Decisão"
-    - [ ] **Implantar** — seguir para [Implementação](implementacao.md)
+    - [x] **Implantar** — seguir para [Implementação](implementacao.md)
     - [ ] **Iterar** — voltar a uma fase anterior; indique qual e por quê
     - [ ] **Encerrar** — registrar o aprendizado e não prosseguir
 
 | Ação | Responsável | Prazo |
 |:---|:---|:---|
-| &lt;ação decorrente da avaliação&gt; | &lt;papel&gt; | &lt;quando&gt; |
+| Buscar dado externo (clima, eventos) para a previsão de demanda | Equipe | Próxima iteração |
+| Repetir tipologia e segmentação operacional num período futuro, para checar se a instabilidade encontrada se repete | Equipe | Próxima iteração |
+| Medir o critério de sucesso do negócio após implantar um protocolo real | Equipe | Após deploy |

@@ -24,16 +24,17 @@ figuras de `reports/figures/` e nas tabelas de `data/processed/`.
 
 | Notebook | Objetivo | Recorte | Saída principal |
 |:---|:-:|:---|:---|
-| `NN-objN-nome.ipynb` | &lt;n&gt; | &lt;recorte de dados&gt; | &lt;o que o notebook produz&gt; |
-| `NN-objN-nome.ipynb` | &lt;n&gt; | &lt;recorte de dados&gt; | &lt;o que o notebook produz&gt; |
-| `NN-objN-nome.ipynb` | &lt;n&gt; | &lt;recorte de dados&gt; | &lt;o que o notebook produz&gt; |
+| `notebooks/02-analise-exploratoria-equipe.ipynb` | 1, 2, 3 | Base inteira (6,8M viagens) | Figuras e tabelas compartilhadas pela equipe |
 
 A coluna **Objetivo** referencia a numeração dos [critérios de sucesso](criterios-sucesso.md).
+Há uma única EDA, compartilhada pelas três frentes — evita reperfilar a mesma base três
+vezes.
 
 ## Desenho da EDA
 
-<span style="color:red">**Descreva o roteiro do notebook de análise exploratória e sobre
-quais variáveis ele é aplicado.**</span>
+Roteiro aplicado sobre a base unificada inteira: preenchimento por coluna, distribuição de
+duração e tipo de usuário/bicicleta, padrão de uso por hora e tipo de dia, evolução mensal,
+correlação entre variáveis numéricas e corredores origem→destino mais frequentes.
 
 | Seção | Técnica | O que responde |
 |:---|:---|:---|
@@ -61,9 +62,13 @@ revertida por engano depois.
     - **média × mediana** quando existe cauda longa legítima;
     - **amostragem** em cálculos de custo quadrático, quando a leitura comparativa não muda.
 
-- <span style="color:red">**Decisão — e por quê.**</span>
-- <span style="color:red">**Decisão — e por quê.**</span>
-- <span style="color:red">**Decisão — e por quê.**</span>
+- **Amostragem para os gráficos de distribuição bruta** (histograma, boxplot) — ~400 mil
+  linhas (5,9% da base), porque plotar 6,8 milhões de pontos não muda a leitura e é lento.
+  Agregados exatos (contagens, médias) usam a base inteira, sem amostrar.
+- **Recorte de plausibilidade na duração** (0 a 3h no histograma) — a cauda extrema já é
+  tratada como achado de qualidade, não como parte da distribuição típica.
+- **Preenchimento como % da base, não contagem absoluta** — colunas do esquema antigo e
+  novo têm bases de comparação de tamanhos muito diferentes.
 
 ## Reprodução
 
@@ -72,13 +77,16 @@ revertida por engano depois.
 uv run invoke notebooks
 ```
 
-<span style="color:red">**Registre se os notebooks são versionados sem saída e onde as
-figuras e tabelas ficam persistidas.**</span>
+Os notebooks são versionados sem saída (`nbstripout`, ver `.pre-commit-config.yaml`); as
+figuras e tabelas ficam em `reports/figures/analise-exploratoria/` e
+`reports/tables/analise-exploratoria/`, além de uma cópia das figuras em
+`docs/imagens/evidencias/analise-exploratoria/` para o site.
 
 ## Dados por trás de cada gráfico
 
 Boa prática: exportar a tabela-fonte de cada figura no mesmo momento em que a figura é
 gravada, de modo que o dado não tenha como divergir do gráfico.
 
-<span style="color:red">**Indique o diretório de exportação, o formato do CSV (separador e
-decimal) e a função responsável por gravar figura e dado juntos.**</span>
+`src/utils/io.py` (`salvar_figura`) grava a figura e a tabela-fonte juntas — CSV com
+separador `;` e decimal `,` — sempre que um notebook chama essa função, em vez de deixar a
+exportação como passo manual separado.

@@ -1,0 +1,5 @@
+﻿critério;medido;atende
+Entre 3 e 5 grupos (excluindo ruído);3;sim
+Silhueta média ≥ 0,25;0.437;sim
+Nenhum grupo com menos de 5% das janelas;0.15%;não
+Ruído do DBSCAN entre 2% e 15%;5.15%;sim

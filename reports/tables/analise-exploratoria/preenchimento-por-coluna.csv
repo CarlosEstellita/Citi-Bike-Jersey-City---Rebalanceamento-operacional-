@@ -1,0 +1,20 @@
+﻿;coluna;disponibilidade;pct_preenchido
+17;birth_year;esquema antigo — até 2021-01;24,65
+4;bike_id;esquema antigo — até 2021-01;25,04
+18;gender;esquema antigo — até 2021-01;25,04
+3;rideable_type;esquema novo — a partir de 2021-02;74,96
+2;ride_id;esquema novo — a partir de 2021-02;74,96
+12;end_station_id;todas as extrações;99,69
+13;end_station_name;todas as extrações;99,72
+15;end_lng;todas as extrações;99,82
+14;end_lat;todas as extrações;99,82
+16;member_casual;todas as extrações;99,99
+7;trip_duration_sec;todas as extrações;100,0
+0;source_file;todas as extrações;100,0
+11;start_lng;todas as extrações;100,0
+6;ended_at;todas as extrações;100,0
+5;started_at;todas as extrações;100,0
+1;source_month;todas as extrações;100,0
+8;start_station_id;todas as extrações;100,0
+9;start_station_name;todas as extrações;100,0
+10;start_lat;todas as extrações;100,0

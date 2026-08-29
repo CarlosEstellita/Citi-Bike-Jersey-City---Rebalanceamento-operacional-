@@ -1,0 +1,462 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+\definecolor{azulprofundo}{HTML}{1B4965}
+\definecolor{azulcobalto}{HTML}{2A6F97}
+
+\hypersetup{
+  pdftitle={Rebalanceamento operacional do Citi Bike Jersey City},
+  pdfauthor={Carlos Estellita, Eulidio Regadas, Alisson Nobre},
+  colorlinks=true,
+  linkcolor=azulprofundo,
+  citecolor=azulprofundo,
+  urlcolor=azulcobalto,
+}
+
+\title{\textbf{Rebalanceamento operacional do Citi Bike Jersey City}}
+\author{Alisson Nobre\\ Carlos Estellita\\ Eulidio Regadas}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Este relatório documenta o projeto de ciência de dados aplicado ao Citi Bike Jersey City,
+conduzido segundo o processo CRISP-DM. A partir de 6,8 milhões de viagens registradas entre
+setembro de 2015 e julho de 2026, a equipe investigou o desequilíbrio operacional do sistema
+por três frentes complementares: uma tipologia de estações por padrão de uso, um modelo de
+previsão de demanda por estação e horário, e uma segmentação de janelas operacionais voltada
+a protocolos de rebalanceamento. Os resultados técnicos são mistos. Cada frente atendeu
+parte dos critérios de aceite definidos a priori, e as divergências encontradas são, em si,
+achados relevantes sobre a estrutura real dos dados. O relatório descreve também a aplicação
+Streamlit que reúne as três análises como produto de implementação.
+\end{abstract}
+
+\tableofcontents
+
+% ----------------------------------------------------------------------
+\section{Introdução}
+
+O Citi Bike Jersey City é um sistema de bicicletas compartilhadas com estações fixas, em
+operação contínua desde setembro de 2015. Como em qualquer sistema desse tipo, o uso não é
+uniforme: algumas estações acumulam bicicletas ao longo do dia e outras esvaziam. Hoje o
+rebalanceamento é reativo, e a equipe de campo age depois que uma estação já ficou vazia ou
+saturada.
+
+Este relatório reúne o trabalho de toda a equipe nas seis fases do CRISP-DM: entendimento do
+negócio, entendimento dos dados, preparação, modelagem, avaliação e implementação. Cada
+integrante conduziu seu próprio ciclo de preparação, modelagem e avaliação sobre um recorte
+diferente do mesmo problema, partindo de uma base de dados e de um período de referência
+comuns. O documento consolida os três resultados numa leitura única, sem repetir o processo
+três vezes.
+
+% ----------------------------------------------------------------------
+\section{Objetivos}
+
+O objetivo geral do projeto é apoiar decisões de rebalanceamento, operacionais e
+estratégicas, a partir do histórico de viagens do sistema, substituindo a intuição de
+plantão por evidência extraída dos dados. Esse objetivo foi dividido em três frentes, cada
+uma tratando uma pergunta de negócio distinta:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Tipologia de estações.} Que tipo de estação é cada uma, olhando o padrão
+    real de uso? Apoia decisão de capacidade: onde ampliar, onde avaliar desativação.
+  \item \textbf{Previsão de demanda.} Quantas partidas esperar numa estação, numa hora
+    específica? Apoia reabastecimento proativo, antes do pico.
+  \item \textbf{Segmentação operacional.} Como agrupar janelas de tempo (estação, tipo de
+    dia, hora) em protocolos de rebalanceamento? Apoia a operação diária de campo.
+\end{itemize}
+
+As três frentes usam a mesma base de dados e o mesmo período de referência de doze meses, o
+que permite comparar achados entre elas sem inconsistência de escopo.
+
+% ----------------------------------------------------------------------
+\section{Dados}
+
+\subsection{Origem e unificação}
+
+A fonte é o Citi Bike System Data (\url{https://citibikenyc.com/system-data}), recorte de
+Jersey City. A publicação é mensal, um arquivo por mês, com dois esquemas de cabeçalho ao
+longo dos anos: um esquema antigo, até janeiro de 2021, com duas grafias de cabeçalho
+diferentes, e um esquema novo, a partir de fevereiro de 2021, sem identificador de bicicleta
+nem dados demográficos do usuário. Um script de ingestão detecta o esquema de cada arquivo
+pelo cabeçalho, não pela data, e falha explicitamente quando não reconhece nenhum dos dois,
+em vez de deixar colunas vazias em silêncio.
+
+Os 131 arquivos mensais disponíveis foram unificados num esquema único de 19 colunas,
+preenchendo com vazio o que não existe em cada período (Tabela~\ref{tab:base}).
+
+\begin{table}[H]
+\centering
+\caption{Base unificada de viagens.}
+\label{tab:base}
+\begin{tabular}{ll}
+\toprule
+\textbf{Característica} & \textbf{Valor} \\
+\midrule
+Linhas & 6.799.804 \\
+Colunas & 19 \\
+Período & setembro de 2015 a julho de 2026 \\
+Arquivos de origem & 131 \\
+Preenchimento médio das colunas & 85,46\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O preenchimento das colunas não é aleatório. \texttt{ride\_id} e \texttt{rideable\_type} só
+existem no esquema novo; \texttt{bike\_id}, \texttt{birth\_year} e \texttt{gender} só existem
+no esquema antigo. As demais colunas, horários, estações, coordenadas e tipo de usuário,
+estão presentes em praticamente toda a base.
+
+\subsection{Qualidade dos dados}
+
+A apuração revelou um conjunto de problemas tratados de forma consistente pelas três frentes:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Duração implausível.} Viagens com duração negativa (erro de relógio) ou
+    acima de 24 horas (bicicleta não devolvida), descartadas pela regra de 60 segundos a
+    24 horas.
+  \item \textbf{Coordenadas zeradas.} Sentinela de estação sem posição registrada, não uma
+    posição real.
+  \item \textbf{Vocabulário duplo de usuário.} O esquema antigo publica
+    \texttt{Subscriber}/\texttt{Customer} e o novo publica \texttt{member}/\texttt{casual}
+    para o mesmo conceito, na mesma coluna. As três frentes harmonizam esses valores antes
+    de qualquer agregação.
+  \item \textbf{Identificadores de estação duplicados.} A mesma estação física foi
+    recadastrada com identificadores diferentes ao longo dos anos. A consolidação por nome
+    de estação, usando o identificador mais frequente como canônico, é um passo comum às
+    três preparações.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\section{Análise exploratória}
+
+A análise exploratória foi conduzida uma única vez, de forma compartilhada, sobre a base
+inteira. As três frentes partem dela em vez de reperfilar os mesmos 6,8 milhões de registros
+de forma independente. Os achados mais relevantes para o restante do projeto:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item O volume de viagens cresce ao longo dos onze anos cobertos, com sazonalidade marcada
+    e uma queda visível no período da pandemia (Figura~\ref{fig:volume-mensal}).
+  \item Existe um padrão claro de uso por hora do dia. Dias úteis concentram dois picos,
+    manhã e fim de tarde, compatíveis com deslocamento pendular; fins de semana têm uso mais
+    espalhado ao longo do dia (Figura~\ref{fig:hora-tipo-dia}). Esse padrão é a evidência que
+    sustenta o grão de ``janela de operação'' usado na frente de segmentação.
+  \item A duração mediana de viagem é de 6,5 minutos, com cauda longa de valores extremos.
+  \item A composição de \texttt{member\_casual} muda de vocabulário exatamente na virada de
+    esquema, em fevereiro de 2021, confirmando visualmente o achado de qualidade de dados.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../figures/analise-exploratoria/volume-mensal.png}
+\caption{Volume de viagens por mês, setembro de 2015 a julho de 2026.}
+\label{fig:volume-mensal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{../figures/analise-exploratoria/hora-x-tipo-dia.png}
+\caption{Distribuição das viagens por hora do dia e tipo de dia.}
+\label{fig:hora-tipo-dia}
+\end{figure}
+
+% ----------------------------------------------------------------------
+\section{Metodologia e resultados por frente}
+
+Cada frente segue o mesmo roteiro: preparação dos dados (grão próprio, filtros de qualidade,
+período de referência), modelagem (técnica escolhida e critérios de aceite declarados antes
+de rodar o modelo) e avaliação (checagem dos critérios, sem reinterpretação para caber no
+resultado).
+
+\subsection{Tipologia de estações}
+
+\subsubsection{Preparação}
+
+O grão desta frente é a estação, não a janela de tempo. Para cada estação com pelo menos 30
+partidas no período de referência, calculamos volume total (partidas mais chegadas),
+percentual de partidas em horário de pico de dia útil (7h--9h e 17h--19h), percentual em fim
+de semana, proporção de assinantes e duração mediana das viagens. Coordenadas geográficas
+foram mantidas apenas para visualização, não como atributo de agrupamento: incluí-las
+correria o risco de reduzir o resultado a um mapa de bairro, não a um perfil de uso.
+
+\subsubsection{Modelagem}
+
+Aplicamos K-means sobre as cinco variáveis padronizadas, testando de 2 a 8 grupos e
+selecionando pela silhueta média. O melhor resultado foi \(k=2\), com silhueta de 0,54. A
+silhueta cai para a faixa de 0,22--0,24 assim que o número de grupos sobe para 3 ou mais, ou
+seja, forçar mais grupos não revela uma tipologia mais rica, apenas particiona pior os mesmos
+dois blocos.
+
+\subsubsection{Resultado e avaliação}
+
+A estrutura real encontrada é bimodal, não a tipologia de três a seis perfis prevista
+inicialmente (Tabela~\ref{tab:tipologia}).
+
+\begin{table}[H]
+\centering
+\caption{Perfil dos dois grupos de estação.}
+\label{tab:tipologia}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Característica} & \textbf{Alto uso} & \textbf{Baixo uso} \\
+\midrule
+Estações & 89 (79,5\%) & 23 (20,5\%) \\
+Partidas em pico de dia útil & 35,1\% & 26,7\% \\
+Partidas em fim de semana & 25,8\% & 27,6\% \\
+Proporção de assinantes & 77,1\% & 57,0\% \\
+Duração mediana da viagem & 388 s & 723 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O grupo de baixo uso tem duração de viagem quase o dobro do grupo de alto uso e proporção de
+assinantes bem menor, perfil compatível com uso de lazer e não com deslocamento. Dos três
+critérios técnicos declarados, dois foram atendidos: silhueta acima de 0,3 e nenhum grupo
+abaixo de 5\% da base. O número de grupos ficou fora do intervalo de três a seis esperado. A
+tipologia se mostrou estável entre duas metades temporais independentes da base, com silhueta
+de 0,50 e 0,52 contra 0,54 na referência completa, o que reforça que a divisão bimodal não é
+um acidente do período escolhido (Figura~\ref{fig:tipologia-mapa}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{../figures/04-modelagem/alisson-nobre/tipologia-no-mapa.png}
+\caption{Tipologia de estações no mapa de Jersey City.}
+\label{fig:tipologia-mapa}
+\end{figure}
+
+Mesmo sem atingir o número de grupos previsto, o resultado é acionável: a divisão que mais
+importa para planejamento de capacidade é volume, não o tipo de uso propriamente dito. As 89
+estações de alto uso concentram a demanda e são candidatas naturais a ampliação. As 23 de
+baixo uso, com perfil de viagem mais longa, merecem avaliação individual antes de qualquer
+investimento, não desativação automática.
+
+\subsection{Previsão de demanda}
+
+\subsubsection{Preparação}
+
+O grão desta frente é a combinação estação, mês, tipo de dia e hora, com o total de partidas
+observado em cada combinação. O período de referência de doze meses foi dividido em duas
+metades de seis meses, a primeira como treino e a segunda como teste. É uma validação
+temporal fora da amostra, não uma reamostragem aleatória.
+
+\subsubsection{Modelagem}
+
+O modelo é uma floresta aleatória de regressão, treinada sobre hora e mês codificados de
+forma cíclica (seno e cosseno, para que 23h e 0h fiquem próximos e não em extremos opostos),
+tipo de dia e coordenadas geográficas da estação. O ponto de comparação é o baseline mais
+simples possível: a média histórica de partidas da mesma estação, tipo de dia e hora,
+calculada apenas com os dados de treino.
+
+Testamos três variantes: o modelo isolado, o modelo com o baseline como atributo de entrada e
+um modelo de resíduo, que prevê a diferença entre o valor real e o baseline. As três tiveram
+desempenho igual ou pior que o baseline sozinho, e mantivemos a mais simples das três para
+relatar.
+
+\subsubsection{Resultado e avaliação}
+
+\begin{table}[H]
+\centering
+\caption{Modelo de previsão comparado ao baseline, no conjunto de teste.}
+\label{tab:previsao}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Abordagem} & \textbf{MAE} & \textbf{RMSE} & \textbf{R\textsuperscript{2}} \\
+\midrule
+Floresta aleatória & 8,73 & 16,64 & 0,724 \\
+Baseline (média histórica) & 8,70 & 15,21 & 0,769 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O modelo não superou o baseline em nenhuma das três métricas, e o critério técnico de erro
+20\% menor que o baseline não foi atendido. O critério de \(R^2\) mínimo de 0,5 foi atendido
+com folga, em 0,72. As variáveis geográficas, latitude e longitude, dominam a importância de
+atributos do modelo, somando mais de 50\%, sinal de que a posição da estação carrega mais
+informação preditiva do que hora ou mês isoladamente (Figura~\ref{fig:previsao}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{../figures/04-modelagem/eulidio-regadas/modelo-vs-baseline.png}
+\caption{Erro médio absoluto do modelo comparado ao baseline.}
+\label{fig:previsao}
+\end{figure}
+
+A leitura deste resultado é que, no grão estação/mês/tipo de dia/hora, a média histórica já
+captura quase tudo que é sistematicamente previsível com as variáveis disponíveis, e o que
+sobra de variação se comporta mais como ruído do que como padrão. Isso não invalida o
+exercício. Descobrir que uma tabela de médias já é competitiva é, em si, um resultado
+operacional relevante, e bem mais simples de manter em produção do que um modelo de
+aprendizado de máquina.
+
+\subsection{Segmentação operacional}
+
+\subsubsection{Preparação}
+
+O grão desta frente é a janela de operação: a tripla estação, tipo de dia e hora. Cada viagem
+válida contribui para a janela de partida, na estação de origem, e para a janela de chegada,
+na estação de destino, usada para compor o saldo líquido. O mesmo período de referência de
+doze meses foi dividido em duas metades, mas com finalidade diferente da usada na previsão de
+demanda: aqui não se trata de treino e teste, e sim de verificar se a mesma segmentação emerge
+em dois recortes temporais independentes.
+
+\subsubsection{Modelagem}
+
+Aplicamos DBSCAN sobre cinco atributos padronizados por janela: partidas, chegadas, saldo
+líquido, duração mediana e proporção de assinantes. O parâmetro \texttt{min\_samples} foi
+fixado em \(2 \times d = 10\), com \(d=5\) atributos, e o \texttt{eps} foi calibrado pelo
+gráfico do cotovelo da distância ao décimo vizinho mais próximo. Um segundo DBSCAN, rodado
+apenas sobre as coordenadas geográficas das estações (métrica de haversine, raio de 300
+metros), serviu como diagnóstico: se a segmentação principal coincidisse com esse agrupamento
+puramente geográfico, ela não estaria capturando comportamento, só posição.
+
+\subsubsection{Resultado e avaliação}
+
+O modelo final produziu três grupos além do ruído (Tabela~\ref{tab:operacional}).
+
+\begin{table}[H]
+\centering
+\caption{Perfil dos grupos de janelas de operação.}
+\label{tab:operacional}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Grupo} & \textbf{Janelas} & \textbf{Saldo líquido} & \textbf{Duração mediana} & \textbf{Assinantes} \\
+\midrule
+Grupo 0 & 94,5\% & 0,4 & 489 s & 66\% \\
+Grupo 1 & 0,2\% & 492,4 & 298 s & 88\% \\
+Grupo 2 & 0,2\% & 488,7 & 320 s & 86\% \\
+Ruído & 5,1\% & --27,0 & 837 s & 74\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Três dos quatro critérios técnicos foram atendidos: número de grupos entre três e cinco,
+silhueta de 0,44 acima do mínimo de 0,25 e ruído de 5,1\% dentro da faixa de 2\% a 15\%. O
+critério que falhou foi o tamanho mínimo de grupo, já que os grupos 1 e 2 somam apenas 0,4\%
+das janelas. Não se trata de ruído estatístico: são, precisamente, os grupos com maior saldo
+líquido de toda a base, um perfil coerente de pico extremo de demanda. O critério assumiu, sem
+testar, que todo regime relevante teria volume suficiente para ultrapassar 5\% da base, o que
+não se confirmou para o sinal operacionalmente mais importante.
+
+O diagnóstico geográfico confirma que a segmentação não é um artefato de posição: o DBSCAN
+apenas sobre coordenadas produziu 71,7\% de ruído, contra 5,1\% da segmentação principal
+(Figura~\ref{fig:diagnostico-geo}). A estabilidade entre as duas metades temporais é parcial.
+A coesão, medida pela silhueta e pelo percentual de ruído, se mantém estável, mas a contagem
+de grupos varia: três grupos na primeira metade e na referência completa, apenas dois na
+segunda, com os grupos raros se fundindo quando a base é reduzida pela metade.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{../figures/04-modelagem/carlos-estellita/dbscan-geografico-diagnostico.png}
+\caption{Diagnóstico geográfico: DBSCAN apenas sobre coordenadas das estações.}
+\label{fig:diagnostico-geo}
+\end{figure}
+
+Como recorte complementar, calculamos suporte e lift para pares origem--destino no pico da
+manhã de dia útil, das 7h às 10h. Dois corredores atenderam aos cortes de suporte mínimo de
+1\% e lift mínimo de 1,5: McGinley Square para Bergen Ave \& Sip Ave, com lift de 14,9, e
+Brunswick St para Grove St PATH, com lift de 4,6, este provavelmente associado ao acesso à
+estação de trem PATH.
+
+A interpretação de negócio trata os grupos 1 e 2 como um sinal combinado de reposição
+prioritária, e não como dois protocolos estatisticamente distintos, já que o critério de
+tamanho mínimo não foi cumprido por nenhum dos dois isoladamente. O grupo 0, dominante,
+sustenta um protocolo padrão de baixa prioridade, e o ruído alimenta uma fila de inspeção
+manual, sem protocolo automático.
+
+% ----------------------------------------------------------------------
+\section{Implementação}
+
+O produto de implementação é uma aplicação Streamlit que reúne as três frentes num único
+painel, sem recalcular nada pesado em tempo real: ela lê os artefatos, tabelas e figuras, que
+os notebooks de cada frente já produziram. A aplicação tem sete páginas: o problema, com as
+perguntas de negócio de cada frente, a análise exploratória compartilhada, a tipologia de
+estações, a previsão de demanda, as janelas de operação, os protocolos operacionais e uma
+página de reprodução.
+
+A execução é feita com \texttt{uv run invoke app} e depende apenas dos artefatos já gerados
+pelos notebooks de preparação, modelagem e avaliação de cada frente, não da base de dados
+completa, o que a mantém rápida de abrir.
+
+% ----------------------------------------------------------------------
+\section{Discussão}
+
+Os três resultados, lidos em conjunto, contam uma história consistente. Na tipologia de
+estações, volume separa a rede mais nitidamente do que o tipo de uso. Na previsão de demanda,
+a média histórica por estação e horário já captura a maior parte do que é previsível, e
+variáveis de calendário acrescentam pouco. Na segmentação operacional, o sinal mais valioso,
+o desequilíbrio extremo, vem de um grupo pequeno demais para os critérios de aceite formais,
+mas grande o bastante para justificar ação.
+
+O padrão comum é que a estrutura real dos dados é mais simples e mais concentrada do que os
+critérios técnicos assumiram a priori. Daí uma recomendação prática válida para as três
+frentes: começar com regras simples baseadas em volume e em saldo líquido extremo
+provavelmente captura a maior parte do valor operacional, sem exigir um modelo preditivo
+sofisticado desde o primeiro momento. Complexidade adicional só se justifica quando houver
+evidência de que ela melhora o resultado, o que não aconteceu na previsão de demanda.
+
+% ----------------------------------------------------------------------
+\section{Limitações}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Ausência de dados externos.} Nenhuma das três frentes tem acesso a clima,
+    calendário de feriados ou eventos especiais, prováveis responsáveis por parte da variação
+    que os modelos não explicam.
+  \item \textbf{Critérios de aceite definidos antes da análise.} Em todas as três frentes, ao
+    menos um critério técnico não foi atendido pela estrutura real dos dados. Isso está
+    registrado com honestidade em cada avaliação, não reinterpretado para caber no resultado.
+  \item \textbf{Período de referência recente.} Doze meses cobrem uma janela relativamente
+    curta frente aos onze anos de histórico disponíveis. Mudanças na frota, com a chegada de
+    bicicletas elétricas, e na malha de estações podem alterar os padrões encontrados.
+  \item \textbf{Critério de sucesso do negócio não mensurável neste momento.} A redução de
+    janelas em saldo extremo, objetivo final do projeto, só é observável depois que os
+    protocolos propostos forem implantados e o sistema, observado por um período equivalente.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\section{Conclusão e próximos passos}
+
+O projeto entregou três análises complementares sobre o mesmo problema de rebalanceamento,
+cada uma com seu próprio ciclo de preparação, modelagem e avaliação, integradas num único
+produto de implementação. Nenhuma das três atendeu a totalidade dos critérios técnicos
+definidos originalmente, e essa é, em si, uma conclusão do projeto: os dados descrevem uma
+rede mais simples do que se supunha, e essa simplicidade é uma informação útil para quem for
+desenhar o protocolo operacional final.
+
+Como próximos passos, destacam-se:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Consolidar um protocolo mínimo viável a partir do saldo líquido por estação e da
+    tipologia de alto e baixo uso, sem esperar por um modelo preditivo mais sofisticado.
+  \item Buscar fontes de dados externas, como clima e eventos, antes de investir em modelos de
+    previsão de demanda mais complexos.
+  \item Medir o critério de sucesso do negócio depois da implantação, comparando o número de
+    janelas em saldo extremo antes e depois do novo protocolo.
+  \item Repetir a segmentação operacional e a tipologia de estações em períodos futuros, para
+    confirmar se a instabilidade na contagem de grupos observada neste relatório se repete ou
+    é peculiaridade do período analisado.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+Citi Bike System Data. Lyft Bikes and Scooters, LLC. Disponível em:
+\url{https://citibikenyc.com/system-data}. Acesso em: 2026.
+
+\end{document}

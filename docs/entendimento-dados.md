@@ -24,33 +24,38 @@ qualidade** e **o que isso impede ou permite** dentro dos objetivos do projeto.
 
 ## Dados iniciais
 
-<span style="color:red">**Indique de onde vieram os dados analisados aqui e em qual
-notebook está a apuração desta página.**</span>
+Base unificada a partir de 131 extrações mensais do Citi Bike System Data (ver
+[Fonte dos dados](fonte-dados.md)). A apuração desta página vem de
+`notebooks/00-dicionario-dados.ipynb`.
 
 ## Descrição dos dados
 
 ### Grão
 
-Cada linha é um(a) **&lt;grão do registro&gt;** (`coluna_identificadora`).
+Cada linha é uma **viagem individual** (`ride_id` no esquema novo; sem identificador único
+no esquema antigo).
 
-<span style="color:red">**Diga se a tabela é normalizada ou achatada e, se for achatada,
-quantas dimensões estão embutidas nela.**</span>
+A tabela é achatada: embute a dimensão de estação (origem e destino, com nome e
+coordenadas), a dimensão de tempo (início e fim) e a dimensão de usuário
+(tipo/assinatura) — três dimensões de negócio numa única linha de viagem.
 
 ### Grupos de colunas
 
 | Dimensão | Exemplos de colunas |
 |:---|:---|
-| &lt;Dimensão de negócio&gt; | `coluna_a`, `coluna_b`, `coluna_c` |
-| &lt;Dimensão de negócio&gt; | `coluna_d`, `coluna_e` |
-| Métricas | `metrica_a`, `metrica_b` |
+| Estação | `start_station_id`, `start_station_name`, `end_station_id`, `end_station_name`, `start_lat`, `start_lng` |
+| Tempo | `started_at`, `ended_at`, `source_month` |
+| Usuário | `member_casual`, `birth_year` (legado), `gender` (legado) |
+| Bicicleta | `bike_id` (legado), `rideable_type` (esquema novo) |
+| Métricas | `trip_duration_sec` |
 
 ### Cobertura frente aos critérios de sucesso
 
 | Requisito | Situação |
 |:---|:---|
-| &lt;Requisito vindo dos critérios de sucesso&gt; | **atendida** — &lt;com que dado&gt; |
-| &lt;Requisito vindo dos critérios de sucesso&gt; | **parcial** — &lt;o que falta&gt; |
-| &lt;Requisito vindo dos critérios de sucesso&gt; | **inviável** — &lt;por quê&gt; |
+| Estação, horário e tipo de usuário para as três frentes | **atendida** — presentes em quase toda a base |
+| Dado externo (clima, eventos) para melhorar a previsão de demanda | **inviável** — não existe na fonte |
+| Observação pós-implantação, para o critério de sucesso do negócio | **inviável** — depende de deploy real, fora do escopo do projeto |
 
 ## Qualidade dos dados
 
@@ -62,11 +67,12 @@ como se fossem valores reais.
 
 | Sentinela | Significado |
 |:---|:---|
-| `<valor sentinela>` | &lt;o que representa na origem&gt; |
-| `<valor sentinela>` | &lt;o que representa na origem&gt; |
+| `start_lat`/`start_lng`/`end_lat`/`end_lng` = 0 | Estação sem coordenada registrada, não uma posição real |
+| `trip_duration_sec` < 0 ou > 24h | Erro de relógio ou bicicleta não devolvida |
+| `gender` = 0 (esquema antigo) | Não informado — categoria legítima, preservada nas tabelas do dicionário |
 
-<span style="color:red">**Diga onde essas regras estão implementadas e se há exceção
-deliberada — alguma coluna em que a sentinela é categoria legítima e deve ser preservada.**</span>
+As regras de filtro estão implementadas em cada `03-preparacao-dados.ipynb` (não no
+dicionário, que só mede e reporta, sem descartar nada).
 
 ### Achados que mudam a análise
 
@@ -83,27 +89,34 @@ Registre aqui o que foi descoberto na exploração e que **altera alguma decisã
     - **valores extremos legítimos**: outliers que são reais e não podem ser removidos de
       somas, mas distorcem médias.
 
-1. <span style="color:red">**Achado — e o que ele muda na análise.**</span>
-2. <span style="color:red">**Achado — e o que ele muda na análise.**</span>
-3. <span style="color:red">**Achado — e o que ele muda na análise.**</span>
+1. **`member_casual` tem dois vocabulários** (`Subscriber`/`Customer` no esquema antigo,
+   `member`/`casual` no novo) para o mesmo conceito — as três frentes harmonizam antes de
+   qualquer agregação por proporção de assinantes.
+2. **A mesma estação física tem vários identificadores** ao longo dos 11 anos (recadastro).
+   Sem consolidar por nome, a mesma estação vira registros diferentes — todas as três
+   preparações fazem essa consolidação.
+3. **Ausência estrutural, não aleatória** — `ride_id`/`rideable_type` só existem a partir de
+   fevereiro de 2021; `bike_id`/`birth_year`/`gender` só até janeiro de 2021. Qualquer
+   recorte que atravesse essa virada precisa decidir o que fazer com essas colunas.
 
 ## Dimensões-chave
 
-Use esta seção para detalhar uma dimensão que exigiu tratamento próprio — porque não existia
-na origem, porque foi derivada, ou porque sustenta sozinha um critério de aceite.
-
-<span style="color:red">**Descreva a dimensão: de onde ela vem, como é derivada e por que a
-derivação foi feita assim.**</span>
+A dimensão que exigiu tratamento próprio nas três frentes é a **estação canônica** — não
+existe na origem, é derivada mapeando cada `station_id` observado ao identificador mais
+frequente associado ao mesmo nome de estação.
 
 | Valor | Descrição | Regra de derivação |
 |:---|:---|:---|
-| `<valor>` | &lt;o que significa&gt; | &lt;condição que o produz&gt; |
-| `<valor>` | &lt;o que significa&gt; | &lt;condição que o produz&gt; |
+| `estacao_canonica` | Identificador único por estação física | Id mais frequente associado ao nome, olhando origem e destino juntos |
+| `tipo_dia` | "útil" ou "fim de semana" | Derivado do dia da semana de `started_at` |
 
 ## Limitações
 
-O que os dados **não** permitem responder, com o impacto em cada objetivo afetado.
-
-<span style="color:red">**Declare cada limitação e qual objetivo ela afeta. Se depender de
-dado a ser fornecido por terceiro, registre também nas pendências dos
-[critérios de sucesso](criterios-sucesso.md).**</span>
+- **Sem dado externo** (clima, feriado, evento) — afeta principalmente a previsão de
+  demanda (frente 2), que não consegue explicar a variação que sobra além do padrão de
+  calendário.
+- **Período de referência de 12 meses**, frente aos 11 anos de histórico disponível —
+  mudanças na frota (bicicletas elétricas) e na malha de estações não são capturadas.
+- **Sem registro de manutenção/indisponibilidade de doca** — uma estação "vazia" nos dados
+  pode ser falta real de bicicleta ou estação temporariamente fora de operação; a base não
+  distingue os dois casos.

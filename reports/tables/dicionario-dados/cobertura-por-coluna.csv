@@ -1,0 +1,20 @@
+﻿coluna;disponibilidade;pct_preenchido;periodo
+source_file;todas as extrações;100,0;todas as extrações
+source_month;todas as extrações;100,0;todas as extrações
+ended_at;todas as extrações;100,0;todas as extrações
+start_station_name;todas as extrações;100,0;todas as extrações
+started_at;todas as extrações;100,0;todas as extrações
+start_station_id;todas as extrações;100,0;todas as extrações
+trip_duration_sec;todas as extrações;100,0;todas as extrações
+start_lng;todas as extrações;100,0;todas as extrações
+start_lat;todas as extrações;100,0;todas as extrações
+member_casual;todas as extrações;99,99;todas as extrações
+end_lng;todas as extrações;99,82;todas as extrações
+end_lat;todas as extrações;99,82;todas as extrações
+end_station_name;todas as extrações;99,72;todas as extrações
+end_station_id;todas as extrações;99,69;todas as extrações
+ride_id;esquema novo — a partir de 2021-02;74,96;somente formato novo
+rideable_type;esquema novo — a partir de 2021-02;74,96;somente formato novo
+bike_id;esquema antigo — até 2021-01;25,04;somente formato antigo
+gender;esquema antigo — até 2021-01;25,04;somente formato antigo
+birth_year;esquema antigo — até 2021-01;24,65;somente formato antigo

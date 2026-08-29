@@ -1,0 +1,4 @@
+﻿grupo;perfil;protocolo sugerido;dono (canvas)
+grupo 0 (94,5% das janelas);Partidas e chegadas baixas e quase equilibradas (saldo ≈ 0);Rebalanceamento padrão — frequência baixa, sem prioridade;Rebalanceamento
+grupo 1 + grupo 2 (0,4% combinado — abaixo do critério de 5%, tratados juntos);Alto volume de partidas, saldo fortemente positivo (+488 a +492), maior proporção de assinantes;Reposição prioritária antes do horário de pico — candidatas a ampliação de capacidade;Rebalanceamento + Capacidade
+ruído (5,1% das janelas);Maior duração mediana da base (837s), volume alto e heterogêneo — não se encaixa em regime nenhum;Fila de inspeção manual — não recebe protocolo automático;Monitoramento

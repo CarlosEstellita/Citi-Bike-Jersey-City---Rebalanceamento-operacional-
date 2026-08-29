@@ -24,33 +24,41 @@ escolhida e como o resultado é avaliado.
 
 ## Problema
 
-<span style="color:red">**Enuncie o problema em uma frase, no vocabulário do negócio, e
-indique a que objetivo dos [critérios de sucesso](criterios-sucesso.md) ele corresponde.**</span>
+Este projeto tem **três modelos**, um por objetivo dos [critérios de sucesso](criterios-sucesso.md)
+— não um problema único. Cada um está implementado em
+`notebooks/individual/<integrante>/04-modelagem.ipynb`.
 
-<span style="color:red">**Aponte o notebook e o módulo onde a modelagem está
-implementada.**</span>
+| Objetivo | Unidade de análise | Técnica | Notebook |
+|:-:|:---|:---|:---|
+| 1. Tipologia de estações | Estação | K-means | `alisson-nobre/04-modelagem.ipynb` |
+| 2. Previsão de demanda | Estação × mês × tipo de dia × hora | Regressão (random forest) | `eulidio-regadas/04-modelagem.ipynb` |
+| 3. Segmentação operacional | Estação × tipo de dia × hora | DBSCAN | `carlos-estellita/04-modelagem.ipynb` |
 
 ## Unidade de análise
 
-Um registro por **&lt;unidade de análise&gt;** (`arquivo_de_entrada`).
-
-<span style="color:red">**Justifique a escolha: por que esta unidade e não outra, e o que
-daria errado com a alternativa.**</span>
+Cada frente usa um grão diferente — ver tabela acima. A estação (frente 1) resume o
+comportamento inteiro num único registro, para decisão de capacidade; a janela (frente 3)
+mantém hora e tipo de dia, porque a decisão de rebalanceamento é justamente sobre *quando*
+agir; a frente 2 acrescenta o mês, para ter variação temporal suficiente para treinar e
+testar um modelo.
 
 ## Variáveis
 
-| Critério pede | Variável usada | Observação |
-|:---|:---|:---|
-| &lt;dimensão pedida no critério&gt; | `nome_da_coluna` | &lt;o que ela representa&gt; |
-| &lt;dimensão pedida no critério&gt; | `nome_da_coluna` | &lt;o que ela representa&gt; |
-| — | `nome_da_coluna` | &lt;variável acrescentada e o que ela captura&gt; |
+| Frente | Variáveis usadas |
+|:---|:---|
+| Tipologia | volume (log), % pico de dia útil, % fim de semana, proporção de assinantes, duração mediana |
+| Previsão de demanda | hora e mês (codificados em seno/cosseno), tipo de dia, latitude/longitude |
+| Segmentação operacional | partidas, chegadas, saldo líquido, duração mediana, proporção de assinantes |
 
-<span style="color:red">**Descreva as variáveis derivadas, se houver, e o que elas separam
-que as variáveis originais não separavam.**</span>
+Latitude/longitude propositalmente **não** entram como feature de agrupamento nas frentes
+1 e 3 — evita que o resultado vire só um mapa de bairro em vez de um perfil de
+comportamento.
 
 ### Pré-processamento
 
-<span style="color:red">**Registre cada transformação e o motivo.**</span>
+Padronização (média 0, desvio 1) antes de qualquer cálculo de distância, nas frentes 1 e 3.
+Codificação cíclica de hora e mês na frente 2, para que 23h fique perto de 0h em vez de nos
+extremos opostos.
 
 ??? note "Transformações que costumam entrar aqui"
     - agrupamento de categorias raras em `Outros`, para que o modelo não gaste capacidade
@@ -62,8 +70,12 @@ que as variáveis originais não separavam.**</span>
 
 ## Técnica
 
-<span style="color:red">**Explique por que esta técnica se aplica ao tipo de dado do
-problema.**</span>
+K-means (frente 1) porque a pergunta é "quantos tipos existem" — o número de grupos é
+escolhido pela silhueta, não fixado a priori. DBSCAN (frente 3) porque o desequilíbrio
+extremo, que é o sinal mais importante, aparece como grupo pequeno e denso — algo que
+K-means tende a diluir dentro de um grupo maior. Random forest (frente 2) porque a relação
+entre calendário/localização e demanda não é linear, e o modelo dá importância de variável
+de graça.
 
 ```mermaid
 flowchart LR
@@ -72,18 +84,23 @@ flowchart LR
     C --> D["etapa 3<br/>caracterização do resultado"]
 ```
 
-<span style="color:red">**Detalhe cada etapa do pipeline e onde ela é ajustada — em amostra
-ou na base completa.**</span>
+Todas as três frentes ajustam o modelo sobre a base completa do seu grão (nenhuma amostra),
+já que os agregados (por estação, ou por estação/mês/tipo de dia/hora) já são pequenos o
+bastante para caber em memória.
 
 ## Avaliação do modelo
 
 | Métrica | Leitura |
 |:---|:---|
-| &lt;métrica&gt; | &lt;maior ou menor é melhor, e o que ela mede&gt; |
-| &lt;métrica&gt; | &lt;maior ou menor é melhor, e o que ela mede&gt; |
+| Silhueta (frentes 1 e 3) | Maior é melhor; mede separação entre grupos |
+| MAE / RMSE (frente 2) | Menor é melhor; erro de previsão em partidas |
+| R² (frente 2) | Maior é melhor; variância explicada |
 
-<span style="color:red">**Descreva o desenho do experimento: divisão treino/teste, validação
-cruzada, faixa de hiperparâmetros testada e critério de escolha do modelo final.**</span>
+Frentes 1 e 3: varredura de hiperparâmetro (k de 2 a 8; eps do DBSCAN pelo cotovelo),
+escolhido pela maior silhueta entre os que atendem aos critérios técnicos — ou, quando
+nenhum atende a todos, pela maior silhueta simplesmente, registrando isso na avaliação.
+Frente 2: divisão temporal treino/teste (não aleatória), comparada sempre contra o
+baseline de média histórica.
 
 !!! warning "Ressalva de métrica"
     Use um bloco como este para registrar quando uma métrica engana no seu contexto — por
@@ -92,14 +109,16 @@ cruzada, faixa de hiperparâmetros testada e critério de escolha do modelo fina
 
 ## Interpretação do resultado
 
-<span style="color:red">**Explique como o resultado é traduzido para o negócio: importância
-de variáveis, caracterização de grupos, regras extraídas. Se houver nomeação automática de
-grupos ou classes, descreva o critério.**</span>
+Grupos das frentes 1 e 3 são nomeados por regra programática a partir das próprias médias
+(ex.: maior `pct_pico_util` vira "hub de commuters"), não escolhidos à mão — ver
+`04-modelagem.ipynb` de cada um. A importância de variável da frente 2 aponta que
+latitude/longitude pesam mais que hora ou mês na previsão — ver detalhe no
+relatório final (`reports/relatorio-final/relatorio-final.pdf`).
 
 ## Saídas
 
 | Arquivo | Conteúdo |
 |:---|:---|
-| `data/processed/nome.parquet` | &lt;o que contém&gt; |
-| `models/nome.joblib` | &lt;modelo serializado, para que serve&gt; |
-| `reports/figures/nome/*.png` | &lt;quais figuras&gt; |
+| `data/processed/<integrante>/*.csv` | Tabelas preparadas (perfil de estação, janelas, partidas por período) |
+| `reports/tables/04-modelagem/<integrante>/*.csv` | Resultados de cada modelo (perfil de cluster, métricas) |
+| `reports/figures/04-modelagem/<integrante>/*.png` | Figuras de cada modelo (PCA, mapas, importância de variável) |

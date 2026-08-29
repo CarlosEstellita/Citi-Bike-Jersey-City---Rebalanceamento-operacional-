@@ -7,6 +7,23 @@ from invoke import task
 
 
 @task
+def ingestao(c):
+    """Baixa os arquivos brutos do Citi Bike Jersey City para data/raw."""
+    from src.data import citibike
+
+    citibike.baixar_arquivos()
+
+
+@task
+def preparacao(c):
+    """Unifica os arquivos brutos em data/processed/citibike_jc_unified.csv."""
+    from src.data import citibike
+
+    destino = citibike.unificar_base()
+    print(f"Base unificada em {destino}")
+
+
+@task
 def lab(c):
     """Abre o JupyterLab."""
     c.run("jupyter lab")
@@ -14,8 +31,8 @@ def lab(c):
 
 @task
 def app(c):
-    """Executa a aplicação Streamlit definida em src/deployment/app.py."""
-    c.run("streamlit run src/deployment/app.py")
+    """Executa a aplicação Streamlit definida em notebooks/06-aplicacao-streamlit.py."""
+    c.run("streamlit run notebooks/06-aplicacao-streamlit.py")
 
 
 @task
