@@ -99,9 +99,9 @@ Workshop** do VS Code, já configurada em [`.vscode/settings.json`](.vscode/sett
 
 ## Desenvolvedores
 
+- Alisson Nobre — tipologia de estações
 - Carlos Estellita — segmentação operacional
 - Eulidio Regadas — previsão de demanda
-- Alisson Nobre — tipologia de estações
 
 ## Organização de diretórios
 
