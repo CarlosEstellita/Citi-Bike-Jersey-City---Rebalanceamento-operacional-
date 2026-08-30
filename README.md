@@ -134,3 +134,8 @@ Workshop** do VS Code, já configurada em [`.vscode/settings.json`](.vscode/sett
 ├── README.md               # Este arquivo
 └── tasks.py                # Tarefas do invoke (ingestao, preparacao, app, docs, lint, test)
 ```
+
+
+## Aviso
+
+O Github eventualmente apresenta o erro "Error rendering embedded code Invalid PDF" por conta de falha no visualizador de PDF integrado. Dessa forma, talvez seja necessário abrir os arquivos localmente. Estes são `notebooks/individual/carlos-estellita/01-canvas-perguntas.pdf`, `notebooks/individual/carlos-estellita/02-relatorio-de-analise-e-insights.pdf` e `reports/relatorio-final/relatorio-final.pdf`.
